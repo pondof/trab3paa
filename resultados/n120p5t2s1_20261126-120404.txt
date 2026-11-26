@@ -1,0 +1,99 @@
+Coloração Seletiva de Grafos (SGCP) - busca tabu
+Data: 2026-11-26 12:04:04
+
+Instância: n120p5t2s1 (instancias/random/n120p5t2s1.txt)
+n = 120 vértices, m = 3593 arestas, k = 60 grupos, densidade = 0.5032
+Busca tabu: 3 execuções (sementes 1 a 3), limite de 60 s por execução
+Parâmetros: max_sem_melhora = 200000, a = 20, alfa = 1.0
+Referência da literatura: 8 (ótimo)
+
+Método                       Cores    Tempo (ms)  Validação
+Heurística (Trabalho 1)         11         0.202  válida
+Busca tabu (melhor)              8      5185.182  válida
+
+Busca tabu (3 execuções):
+  melhor valor: 8   média: 8.00   pior: 8
+  execuções que chegaram ao melhor valor: 3 de 3
+  tempo médio: 7.342 s   cores da solução inicial (guloso): 11
+  soluções inválidas: 0
+  afastamento da referência (8): melhor 0.00%, média 0.00%
+
+  Execução  Semente  Cores  Tempo (s)  Até a melhor (s)
+         1        1      8      5.185             0.032
+         2        2      8     10.590             0.426
+         3        3      8      6.251             0.702
+
+Melhor solução (busca tabu)
+Valor (número de cores = trabalhadores): 8
+
+ Grupo  Representante   Cor
+     1             18     1
+     2            111     7
+     3              5     4
+     4             26     7
+     5            110     4
+     6             91     3
+     7             58     6
+     8             38     5
+     9              4     2
+    10             99     4
+    11             25     6
+    12            104     4
+    13             47     1
+    14            120     1
+    15             43     8
+    16             16     4
+    17             70     4
+    18             32     4
+    19             30     6
+    20             49     7
+    21            106     2
+    22              7     7
+    23             95     7
+    24             61     6
+    25            118     2
+    26             85     7
+    27              9     4
+    28            117     3
+    29             60     2
+    30            112     6
+    31             50     6
+    32             56     8
+    33             20     8
+    34            109     7
+    35             66     3
+    36             31     8
+    37             53     5
+    38             14     3
+    39            107     5
+    40             84     6
+    41             94     2
+    42             79     5
+    43             63     1
+    44             48     5
+    45             42     1
+    46             83     3
+    47             72     2
+    48             29     3
+    49             22     6
+    50             45     2
+    51             65     8
+    52             19     5
+    53             55     8
+    54             71     5
+    55             13     6
+    56            113     2
+    57            116     8
+    58            114     1
+    59             73     3
+    60              6     1
+
+Tarefas (vértices) de cada trabalhador (cor):
+  Trabalhador 1 (7 tarefas): 18, 47, 120, 63, 42, 114, 6
+  Trabalhador 2 (8 tarefas): 4, 106, 118, 60, 94, 72, 45, 113
+  Trabalhador 3 (7 tarefas): 91, 117, 66, 14, 83, 29, 73
+  Trabalhador 4 (8 tarefas): 5, 110, 99, 104, 16, 70, 32, 9
+  Trabalhador 5 (7 tarefas): 38, 53, 107, 79, 48, 19, 71
+  Trabalhador 6 (9 tarefas): 58, 25, 30, 61, 112, 50, 84, 22, 13
+  Trabalhador 7 (7 tarefas): 111, 26, 49, 7, 95, 85, 109
+  Trabalhador 8 (7 tarefas): 43, 56, 20, 31, 65, 55, 116
