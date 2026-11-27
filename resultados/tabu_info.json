@@ -1,0 +1,10 @@
+{
+  "data": "2026-11-26 11:49",
+  "execucoes": 10,
+  "processos": 6,
+  "limite_s": 60,
+  "max_sem_melhora": 200000,
+  "a": 20,
+  "alfa": 1.0,
+  "plataforma": "Python 3.15.2, Darwin 25.6.0, arm"
+}

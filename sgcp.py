@@ -1,4 +1,5 @@
-"""Coloração Seletiva de Grafos (SGCP): leitura de instâncias, heurísticas e validação."""
+"""Coloração Seletiva de Grafos (SGCP): leitura de instâncias, heurística gulosa do
+Trabalho 1 (solução inicial da busca tabu) e validação."""
 
 from pathlib import Path
 
@@ -57,27 +58,6 @@ def guloso_classes(inst):
                 cores[g] = cor
                 pendentes.remove(g)
                 bloqueados |= adj[v]
-    return representantes, cores
-
-
-def duas_fases(inst):
-    """Baseline: (1) em cada grupo, escolhe o vértice de menor grau (desempate: menor id);
-    (2) colore os escolhidos com first-fit, na ordem dos grupos.
-
-    Devolve (representantes, cores), com k+1 posições.
-    """
-    k, adj = inst['k'], inst['adj']
-    representantes = [0] * (k + 1)
-    cores = [0] * (k + 1)
-    for g in range(1, k + 1):
-        representantes[g] = min(inst['grupos'][g], key=lambda v: (len(adj[v]), v))
-    for g in range(1, k + 1):
-        v = representantes[g]
-        usadas = {cores[h] for h in range(1, g) if representantes[h] in adj[v]}
-        cor = 1
-        while cor in usadas:
-            cor += 1
-        cores[g] = cor
     return representantes, cores
 
 

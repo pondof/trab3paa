@@ -7,6 +7,7 @@
 \usepackage{graphicx,url}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{longtable}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{tikz}
@@ -39,7 +40,7 @@
 \newcommand{\UB}{\mathit{UB}}
 \newcommand{\BKS}{\mathit{BKS}}
 
-\title{Uma Busca Tabu para o\\
+\title{Algoritmos Exatos e Meta-heurísticos para o\\
   Problema de Coloração Seletiva de Grafos}
 
 \author{Carlos Alberto de Lima Neto, Guilherme Augusto Pondofe Santana}
@@ -56,17 +57,20 @@
   No Problema de Coloração Seletiva de Grafos, os vértices de um grafo estão
   divididos em $k$ grupos, e é preciso escolher exatamente um vértice de cada
   grupo e colorir os escolhidos com o menor número de cores. O problema é
-  NP-difícil. Apresentamos uma busca tabu no estilo do TabuCol, adaptada à
-  seleção: com o número de cores fixo, ela minimiza os conflitos com
+  NP-difícil. Este trabalho estende os dois anteriores, uma heurística gulosa e
+  um \emph{branch and bound}, com uma busca tabu no estilo do TabuCol adaptada
+  à seleção: com o número de cores fixo, ela minimiza os conflitos com
   movimentos que trocam o representante e a cor de um grupo, avaliados em
   tempo constante, e reduz o número de cores enquanto consegue zerar os
-  conflitos. Analisamos a sua complexidade, ajustamos os seus parâmetros e a
-  aplicamos às 280 instâncias clássicas da literatura, com 10 execuções por
-  instância. Ela chegou ao valor publicado em 171 das 187 instâncias com
-  referência, contra 132 do \emph{branch and bound} do nosso segundo
-  trabalho, com gap médio de 0,23\% para a melhor solução conhecida e tempo
-  médio de 3,6~s por execução. Ela nunca usou mais cores que o
-  \emph{branch and bound} e usou menos em 56 instâncias.
+  conflitos. Descrevemos os três algoritmos, provamos a sua correção e
+  analisamos a sua complexidade. Nas 280 instâncias clássicas da literatura,
+  com 10 execuções por instância, a busca tabu chegou ao valor publicado em 171
+  das 187 instâncias com referência, contra 132 do \emph{branch and bound}
+  (60~s por instância) e 1 da heurística, com gap médio de 0,23\% para a
+  melhor solução conhecida e 3,6~s por execução. Ela nunca usou mais cores que
+  o \emph{branch and bound} e usou menos em 56 instâncias. Nas instâncias
+  aleatórias, a sua média empata com as de duas meta-heurísticas publicadas ou
+  fica abaixo delas nos 16 grupos.
 \end{resumo}
 
 % ---------------------------------------------------------------------------
@@ -90,32 +94,43 @@ tarefas compatíveis entre si. Queremos escolher uma tarefa de cada categoria e
 contratar o menor número de trabalhadores capaz de executá-las.
 
 Este é o terceiro de uma série de trabalhos sobre o problema. No primeiro,
-implementamos uma heurística gulosa que monta uma classe de cor por vez: ela
-é muito rápida, mas fica, em média, de 19\% a 43\% acima dos valores ótimos
-publicados. No segundo, implementamos um algoritmo exato do tipo
-\emph{branch and bound} (B\&B), que, com 60~s por instância, provou o ótimo em
-127 das 280 instâncias clássicas, mas não chegou ao valor de referência nas
-instâncias aleatórias mais densas e nas redes em anel maiores. Este trabalho
-apresenta uma \emph{meta-heurística} para o problema, uma busca tabu, e a
-compara com os dois algoritmos anteriores e com a literatura.
+implementamos uma heurística gulosa que monta uma classe de cor por vez. Ela é
+muito rápida, mas fica, em média, de 19\% a 43\% acima dos valores ótimos
+publicados. No segundo, implementamos um algoritmo exato do tipo \emph{branch
+and bound} (B\&B), que parte dessa heurística e, com 60~s por instância,
+provou o ótimo em 127 das 280 instâncias clássicas. Ele não chegou ao valor de
+referência nas instâncias aleatórias mais densas e nas redes em anel maiores.
+Este trabalho acrescenta uma \emph{meta-heurística}, uma busca tabu que parte
+da mesma heurística, e compara os três algoritmos entre si e com a literatura.
 
-As contribuições são: (i) um resumo do estado da arte em meta-heurísticas para
-o PCP; (ii) uma busca tabu no estilo do TabuCol \cite{hertz1987}, adaptada à
-seleção, com movimentos que trocam o representante e a cor de um grupo,
-avaliação incremental em tempo constante e redução progressiva do número de
-cores; (iii) a análise de complexidade do algoritmo; (iv) o ajuste dos
+O texto estende o relatório do segundo trabalho. As partes sobre o problema,
+os algoritmos exatos, o B\&B e os seus resultados vêm de lá, revisadas. São
+novos o estado da arte em meta-heurísticas, a descrição e a análise da busca
+tabu, o ajuste dos seus parâmetros e os experimentos com ela. Os resultados da
+heurística e do B\&B são os publicados nos relatórios dos dois trabalhos
+anteriores, sem nova execução.
+
+As contribuições deste trabalho são: (i) um resumo do estado da arte em
+meta-heurísticas para o PCP, somado aos levantamentos de heurísticas e de
+algoritmos exatos dos trabalhos anteriores; (ii) uma busca tabu no estilo do
+TabuCol \cite{hertz1987}, adaptada à seleção, com movimentos que trocam o
+representante e a cor de um grupo, avaliação incremental em tempo constante e
+redução progressiva do número de cores; (iii) a prova de que ela sempre
+devolve uma solução viável e a análise da sua complexidade; (iv) o ajuste dos
 seus parâmetros; e (v) a aplicação às 280 instâncias, com dez execuções por
 instância e comparação com a heurística do primeiro trabalho, com o B\&B do
-segundo e com os valores publicados.
+segundo, com os valores ótimos publicados e com duas meta-heurísticas da
+literatura.
 
 O restante do texto está organizado assim. A Seção~\ref{sec:problema} define o
 problema e a Seção~\ref{sec:complexidade} discute a sua complexidade. A
-Seção~\ref{sec:literatura} resume as meta-heurísticas já publicadas e a
-Seção~\ref{sec:tecnica} apresenta a técnica escolhida. A
-Seção~\ref{sec:algoritmo} descreve o algoritmo implementado, cuja correção e
-complexidade são analisadas na Seção~\ref{sec:analise}. A
-Seção~\ref{sec:experimentos} traz os experimentos e a
-Seção~\ref{sec:conclusao} conclui o trabalho.
+Seção~\ref{sec:literatura} resume os métodos já publicados e a
+Seção~\ref{sec:tecnica} apresenta as duas técnicas usadas, o \emph{branch and
+bound} e a busca tabu. A Seção~\ref{sec:algoritmo} descreve os três
+algoritmos, cuja correção e complexidade são analisadas na
+Seção~\ref{sec:correcao}. A Seção~\ref{sec:experimentos} traz os experimentos
+e a Seção~\ref{sec:conclusao} conclui o trabalho. O
+Apêndice~\ref{app:instancias} traz os resultados instância por instância.
 
 % ---------------------------------------------------------------------------
 \section{Descrição do problema}\label{sec:problema}
@@ -189,66 +204,167 @@ $k^{1-\varepsilon}$ sob a mesma hipótese.
 
 Assim, a menos que P${}={}$NP, nenhum algoritmo exato roda em tempo polinomial
 no pior caso, e nenhuma heurística polinomial tem garantia de qualidade
-razoável. O B\&B do segundo trabalho confirma isso na prática: com 60~s por
-instância, ele não provou o ótimo em 153 das 280 instâncias. Meta-heurísticas
-abrem mão da prova de otimalidade em troca de soluções boas em tempo
-controlado, e são a abordagem usual para instâncias grandes.
+razoável. O espaço de busca de um método ingênuo é grande: há
+$\prod_{i=1}^{k}|V_i|$ seleções (até $2^k$ nas instâncias usadas, com grupos de
+dois vértices) e, para cada uma, até $c^k$ funções de cor com $c$ cores. Uma
+força bruta que enumera seleções e, para cada uma, testa
+$c=1,2,\dots$ cores custa $O\big(\prod_i|V_i|\cdot k^{k}\cdot k^2\big)$ no pior
+caso, inviável já para $k\approx 15$. Os algoritmos exatos práticos evitam
+essa enumeração com limites e regras de poda, mas continuam exponenciais no
+pior caso: com 60~s por instância, o B\&B do segundo trabalho não provou o
+ótimo em 153 das 280 instâncias. As meta-heurísticas abrem mão da prova de
+otimalidade em troca de soluções boas em tempo controlado, e são a abordagem
+usual para instâncias grandes.
 
 % ---------------------------------------------------------------------------
-\section{Estado da arte em meta-heurísticas}\label{sec:literatura}
+\section{Estado da arte}\label{sec:literatura}
 
-% CONFERIR: as afirmações desta seção devem ser conferidas nos artigos citados.
+Esta seção junta os levantamentos dos três trabalhos: heurísticas construtivas
+(primeiro trabalho), algoritmos exatos (segundo) e meta-heurísticas (este).
 
-\paragraph{Heurísticas para a coloração de vértices.} Como o PCP generaliza a
-coloração de vértices, as meta-heurísticas para ele derivam das usadas na
-coloração. Entre elas, a mais influente é o TabuCol de \cite{hertz1987}: o
-número de cores $c$ é fixado, a função objetivo é o número de arestas cujas
-pontas têm a mesma cor, e uma busca tabu muda a cor de um vértice em conflito
-por iteração até zerar os conflitos. \cite{galinier1999} usaram o TabuCol como
-busca local de um algoritmo evolutivo híbrido e propuseram o tempo tabu
-dinâmico, proporcional ao número de conflitos, que adotamos aqui.
+\subsection{Heurísticas construtivas}\label{sec:lit-heuristicas}
 
-\paragraph{Heurísticas construtivas para o PCP.} Ao propor o problema,
-\cite{li2000} apresentaram heurísticas gulosas que escolhem os representantes
-e as cores ao mesmo tempo, guiadas pelo grau dos vértices. A heurística do
-nosso primeiro trabalho pertence a essa família.
+\cite{li2000} adaptaram ao PCP três heurísticas clássicas de coloração:
+\emph{Largest-First} \cite{welsh1967}, \emph{Smallest-Last} e
+\emph{Color-Degree}, esta última próxima do DSATUR \cite{brelaz1979}. Cada uma
+tem uma versão de duas fases (\emph{Twostep}: primeiro escolhe os
+representantes, depois colore) e uma de uma fase (\emph{Onestep}: escolhe e
+colore ao mesmo tempo). A variante Onestep-CD, que a cada passo colore o
+vértice de maior grau de cor entre os grupos ainda não atendidos, foi a melhor
+delas e serviu de solução inicial para vários trabalhos posteriores.
+\cite{fritz2013} propôs uma construção híbrida que combina Onestep-CD com a
+heurística DANGER. A heurística do nosso primeiro trabalho também é
+construtiva: ela monta uma classe de cor por vez, como a heurística gulosa que
+gera a solução inicial da busca de \cite{furini2018}.
+
+\subsection{Algoritmos exatos}\label{sec:lit-exatos}
+
+Os algoritmos exatos para o PCP derivam dos algoritmos exatos para a coloração
+de vértices, e se dividem em duas famílias: os baseados em programação linear
+inteira e os de enumeração implícita combinatória.
+
+\paragraph{Formulação por representantes e \emph{branch-and-cut}.}
+\cite{frota2010} adaptaram ao PCP a formulação por representantes da coloração
+de vértices \cite{campelo2008}, na qual cada classe de cor é identificada por
+um de seus vértices, o que elimina a simetria entre cores. Os autores
+estudaram desigualdades válidas para o politopo dessa formulação e as usaram
+em um algoritmo \emph{branch-and-cut}. Foi esse trabalho que introduziu os
+conjuntos de instâncias random e ring usados até hoje.
+
+\paragraph{Formulação de cobertura e \emph{branch-and-price}.} Na coloração
+de vértices, a formulação de cobertura por conjuntos independentes, resolvida
+por geração de colunas \cite{mehrotra1996}, fornece limites inferiores muito
+fortes. \cite{hoshino2011} aplicaram ao PCP a decomposição de Dantzig-Wolfe da
+formulação por representantes, obtendo um \emph{branch-and-price} em que cada
+coluna é um conjunto independente que contém no máximo um vértice de cada
+grupo. \cite{furini2018} propuseram um novo \emph{branch-and-price}, com
+subproblema de conjunto independente de peso máximo, novas regras de
+ramificação e uma busca adaptativa em vizinhança grande (ALNS) para gerar boas
+soluções iniciais. Esse algoritmo resolveu pela primeira vez várias instâncias
+em aberto e é o estado da arte nos conjuntos clássicos; os valores ótimos que
+ele publica são a principal referência dos nossos experimentos.
+
+\paragraph{Planos de corte em classes especiais.} \cite{seker2021}
+propuseram um algoritmo exato de planos de corte para o caso em que o grafo é
+perfeito, explorando o fato de que, nesse caso, o número cromático de cada
+seleção é igual ao tamanho da sua maior clique. Eles também propuseram um
+gerador de instâncias desse tipo.
+
+\paragraph{\emph{Branch and bound} combinatório.} Para a coloração de
+vértices, a principal alternativa à programação inteira são os algoritmos de
+enumeração implícita derivados do DSATUR de \cite{brelaz1979}: a cada nó, o
+vértice ainda sem cor com mais cores distintas na vizinhança recebe, em ramos
+separados, cada cor viável ou uma cor nova. \cite{sewell1996} melhorou a regra
+de desempate dessa escolha, e \cite{sansegundo2012} acrescentou limites
+inferiores por cliques e outras melhorias, obtendo um dos algoritmos
+combinatórios mais rápidos para a coloração exata. Como não dependem de um
+resolvedor de programação linear, esses algoritmos podem ser implementados em
+Python puro, como exigem os trabalhos. O B\&B do segundo trabalho
+(Seção~\ref{sec:alg-bb}) adapta essa família ao PCP.
+
+\subsection{Meta-heurísticas}\label{sec:lit-meta}
+
+Como o PCP generaliza a coloração de vértices, as meta-heurísticas para ele
+derivam das usadas na coloração. A mais influente é o TabuCol de
+\cite{hertz1987}: com o número de cores $c$ fixo, a função objetivo conta as
+arestas cujas pontas têm a mesma cor, e uma busca tabu muda a cor de um
+vértice em conflito por iteração até zerar os conflitos. \cite{galinier1999}
+usaram o TabuCol como busca local de um algoritmo evolutivo híbrido e
+tornaram o tempo tabu dinâmico: um inteiro sorteado entre 0 e 9 mais 0,6 vez
+o número de vértices em conflito.
 
 \paragraph{Busca tabu.} \cite{noronha2006} resolveram o roteamento e a
-atribuição de comprimentos de onda em duas fases: primeiro geram um conjunto
-de rotas alternativas para cada conexão e depois resolvem o PCP resultante com
-uma busca tabu. A busca deles encontrou soluções melhores que as heurísticas
-construtivas anteriores nas instâncias de redes ópticas, e é a referência mais
-próxima do algoritmo deste trabalho.
+atribuição de comprimentos de onda em duas fases: primeiro geram rotas
+alternativas para cada conexão e depois resolvem o PCP resultante com uma
+busca tabu. A busca parte da solução de Onestep-CD e a melhora repetidamente:
+escolhe uma cor, dá cores alternativas sorteadas aos grupos dessa cor e usa a
+busca tabu para recuperar uma solução sem conflitos \cite{fritz2013}. Segundo
+os autores, ela reduz em cerca de 20\%, em média, o número de cores da solução
+de Onestep-CD. A camada externa do nosso algoritmo segue esse mesmo esquema
+(Seção~\ref{sec:alg-tabu}). Os resultados deles que encontramos usam
+instâncias maiores, derivadas do grafo DSJC500.5 \cite{fritz2013}, que não
+estão no nosso banco, por isso não há comparação direta.
 
 \paragraph{Algoritmos evolutivos e híbridos.} \cite{pop2013} propuseram um
-algoritmo memético para o PCP, que combina um algoritmo genético com busca
-local. \cite{fritz2013} estudou um algoritmo híbrido para o problema, na mesma
-linha de pesquisa.
+algoritmo memético com duas representações da solução, uma completa, usada no
+cruzamento e na mutação, e outra compacta, usada na busca local. Segundo
+\cite{fritz2013}, ele é rápido, mas as suas soluções ficam atrás das da busca
+tabu de \cite{noronha2006}. \cite{fritz2013} propôs o Hybrid-PCP, que melhora
+uma solução recolorindo subgrafos: os grupos de cada cor são selecionados e
+coloridos de novo por uma heurística ou por dois modelos de programação linear
+inteira, o que pode criar conflitos, e uma busca tabu recupera a viabilidade.
+Fritz reporta, no conjunto random, médias por grupo de cinco instâncias para o
+Hybrid-PCP e para o algoritmo memético, que usamos na
+Seção~\ref{sec:res-literatura}, e conclui que, no PCP, as meta-heurísticas
+baseadas em busca local parecem superar as baseadas em população.
 
-\paragraph{Heurísticas dentro de métodos exatos.} \cite{furini2018} usam uma
-busca adaptativa em vizinhança grande (ALNS) para gerar boas soluções iniciais
-para o seu \emph{branch-and-price}, que é o estado da arte exato nos conjuntos
-clássicos. Os valores ótimos que eles publicam são a principal referência dos
-nossos experimentos. Os demais métodos exatos (\emph{branch-and-cut}
-\cite{frota2010}, \emph{branch-and-price} \cite{hoshino2011} e planos de
-corte para grafos perfeitos \cite{seker2021}) foram resumidos no relatório do
-segundo trabalho.
+\paragraph{Heurísticas dentro de métodos exatos e trabalhos recentes.}
+\cite{furini2018} usam a ALNS para gerar as soluções iniciais do seu
+\emph{branch-and-price}. No relatório do primeiro trabalho, contamos nas
+tabelas do artigo que ela chega ao ótimo em cerca de 158 de 171 instâncias e
+nunca fica mais de duas cores acima dele. Mais recentemente, \cite{zhu2022}
+definiram o conjunto independente de partição e propuseram uma abordagem
+baseada em redução, com uma regra que diminui o grafo de forma iterativa.
 
 % ---------------------------------------------------------------------------
-\section{Técnica escolhida: busca tabu}\label{sec:tecnica}
+\section{Técnicas escolhidas}\label{sec:tecnica}
+
+\subsection{\emph{Branch and bound} (segundo trabalho)}\label{sec:tec-bb}
+
+O \emph{branch and bound} \cite{landdoig1960} resolve um problema de
+otimização combinatória explorando uma árvore de subproblemas. Em cada nó, o
+conjunto de soluções é dividido entre os filhos (a \emph{ramificação}), de
+modo que toda solução do nó esteja em algum filho. O algoritmo guarda a melhor
+solução já encontrada, chamada incumbente, cujo valor é o limite superior
+$\UB$. Para cada nó, calcula-se um limite inferior $\LB$, um valor abaixo do
+qual nenhuma solução do nó pode ficar. Em um problema de minimização, o nó é
+podado quando o seu limite inferior é pelo menos $\UB$, pois ele não contém
+solução melhor que a incumbente, ou quando não contém solução viável. Ao fim
+da exploração, a incumbente é ótima: toda solução foi encontrada ou
+descartada por um limite. Se a busca for interrompida antes, o algoritmo ainda
+devolve uma solução viável ($\UB$) e o maior limite inferior provado ($\LB$),
+e o valor ótimo fica no intervalo $[\LB,\UB]$.
+
+A heurística do primeiro trabalho entra como limite superior inicial. Nas
+instâncias de redes ópticas, há limites inferiores fáceis de calcular que
+muitas vezes coincidem com o ótimo, e quando $\LB=\UB$ já na raiz nenhum nó
+precisa ser explorado. A ramificação no estilo DSATUR fixa primeiro os grupos
+mais restritos, de modo que a poda por inviabilidade age perto da raiz.
+
+\subsection{Busca tabu (este trabalho)}\label{sec:tec-tabu}
 
 A busca tabu foi proposta por \cite{glover1986} e é descrita em detalhe por
 \cite{glover1997}. Como uma busca local, ela parte de uma solução e a cada
 iteração passa para uma solução \emph{vizinha}, obtida por uma pequena
-alteração (um \emph{movimento}). A diferença está na forma de escapar dos
-ótimos locais: a busca sempre passa para o melhor vizinho, mesmo que ele seja
-pior que a solução atual. Para não voltar imediatamente à solução de onde
-saiu, ela mantém uma memória de curto prazo, a \emph{lista tabu}, que proíbe
-desfazer os movimentos recentes durante um certo número de iterações (o
-\emph{tempo tabu}). Um movimento proibido ainda pode ser feito quando leva a
-uma solução melhor que todas as já vistas (o \emph{critério de aspiração}). A
-busca termina por um critério de parada, como um número de iterações sem
-melhora ou um limite de tempo, e devolve a melhor solução encontrada.
+alteração (um \emph{movimento}). Para escapar dos ótimos locais, ela sempre
+passa para o melhor vizinho, mesmo que ele seja pior que a solução atual. Para
+não voltar imediatamente à solução de onde saiu, mantém uma memória de curto
+prazo, a \emph{lista tabu}, que proíbe desfazer os movimentos recentes durante
+um certo número de iterações (o \emph{tempo tabu}). Um movimento proibido
+ainda pode ser feito quando leva a uma solução melhor que todas as já vistas
+(o \emph{critério de aspiração}). A busca termina por um critério de parada,
+como um número de iterações sem melhora ou um limite de tempo, e devolve a
+melhor solução encontrada.
 
 Na coloração, o TabuCol \cite{hertz1987} aplica essa ideia ao problema de
 decisão ``existe coloração com $c$ cores?'': as soluções são colorações não
@@ -256,46 +372,34 @@ necessariamente próprias, e o objetivo é zerar os conflitos. Para minimizar o
 número de cores, basta resolver esse problema para $c$ cada vez menor,
 começando de uma solução conhecida.
 
-Escolhemos a busca tabu por quatro motivos: ela é uma das meta-heurísticas mais
-bem-sucedidas na coloração de grafos \cite{hertz1987,galinier1999}; já foi
-aplicada ao PCP \cite{noronha2006}; com a estrutura de dados certa, cada
-movimento é avaliado em tempo constante, o que a torna viável em Python puro; e
-o segundo trabalho mostrou que, nas instâncias em que o B\&B não chega ao
-ótimo, o gargalo é encontrar soluções boas, que é exatamente o que uma busca
-local faz bem.
+Escolhemos a busca tabu por quatro motivos. Ela é uma das meta-heurísticas
+mais bem-sucedidas na coloração de grafos \cite{hertz1987,galinier1999} e já
+foi aplicada ao PCP com bons resultados \cite{noronha2006,fritz2013}. Com a
+estrutura de dados certa, cada movimento é avaliado em tempo constante, o que a
+torna viável em Python puro. Por fim, o segundo trabalho mostrou que, nas
+instâncias em que o B\&B não chega ao ótimo, o gargalo é encontrar soluções
+boas, e é isso que uma busca local faz.
 
 % ---------------------------------------------------------------------------
-\section{Algoritmo implementado}\label{sec:algoritmo}
+\section{Algoritmos implementados}\label{sec:algoritmo}
 
-O algoritmo tem duas camadas. A camada interna, o procedimento
-\textsc{TabuCol} (Algoritmo~\ref{alg:tabucol}), procura uma seleção com $c$
-cores sem conflitos. A camada externa (Algoritmo~\ref{alg:tabu}) parte da
-solução gulosa do primeiro trabalho e chama \textsc{TabuCol} com uma cor a
-menos enquanto ele tiver sucesso. As subseções abaixo descrevem cada parte.
+Os três algoritmos usam a mesma representação de solução: cada grupo $V_i$
+recebe um representante $r_i\in V_i$ e uma cor $f_i$. A heurística do
+primeiro trabalho (Seção~\ref{sec:alg-guloso}) é o ponto de partida dos
+outros dois: o B\&B (Seção~\ref{sec:alg-bb}) a usa como limite superior
+inicial, e a busca tabu (Seção~\ref{sec:alg-tabu}), como solução inicial.
 
-\subsection{Representação e função objetivo}
+\subsection{Heurística gulosa (primeiro trabalho)}\label{sec:alg-guloso}
 
-Uma solução atribui a cada grupo $V_i$ um representante $r_i\in V_i$ e uma
-cor $f_i\in\{1,\dots,c\}$, como nos trabalhos anteriores. Toda seleção é
-permitida, mas a coloração pode ter conflitos. A função objetivo é o número
-de \emph{conflitos}, isto é, de arestas entre representantes da mesma cor:
-\[
-  F(r,f)=\big|\{\{i,j\} : i\neq j,\ r_ir_j\in E,\ f_i=f_j\}\big|.
-\]
-Uma solução com $F=0$ é uma seleção com uma coloração própria de no máximo
-$c$ cores, isto é, uma solução viável do PCP. O grupo $V_i$ está \emph{em
-conflito} quando o seu representante tem algum vizinho da mesma cor.
-
-\subsection{Solução inicial}
-
-A solução inicial é dada pela heurística gulosa do primeiro trabalho
-(Algoritmo~\ref{alg:guloso}), que contrata um trabalhador (cor) por vez e dá a
-ele o maior número possível de tarefas compatíveis, percorrendo os vértices em
-ordem crescente de grau. Ela produz uma solução viável com $c_0$ cores em
-$O(n\log n+c_0n+m)$.
+A heurística gulosa (Algoritmo~\ref{alg:guloso}) contrata um trabalhador (cor)
+por vez e dá a ele o maior número possível de tarefas compatíveis, no máximo
+uma por grupo, percorrendo os vértices em ordem crescente de grau. Quando
+nenhuma tarefa cabe, abre uma nova cor. No primeiro trabalho, mostramos que
+ela roda em $O(n\log n+cn+m)$, onde $c$ é o número de cores, e usa no máximo
+$1+\max_i\min_{v\in V_i}d_i(v)$ cores.
 
 \begin{algorithm}[ht]
-  \caption{Guloso por classes de cor (Trabalho 1)}\label{alg:guloso}
+  \caption{Guloso por classes de cor (primeiro trabalho)}\label{alg:guloso}
   \begin{algorithmic}[1]
     \Require grafo $G=(V,E)$ e partição $\{V_1,\dots,V_k\}$
     \Ensure representante $r_i$ e cor $f_i$ de cada grupo $V_i$
@@ -316,17 +420,190 @@ $O(n\log n+c_0n+m)$.
   \end{algorithmic}
 \end{algorithm}
 
-\subsection{Vizinhança e avaliação incremental}
+\subsection{\emph{Branch and bound} (segundo trabalho)}\label{sec:alg-bb}
+
+O B\&B tem quatro etapas: redução por dominância, cálculo dos limites
+inferiores na raiz, construção do limite superior inicial e busca em
+profundidade. As subseções abaixo descrevem cada etapa, e o
+Algoritmo~\ref{alg:bb} resume a busca.
+
+\subsubsection{Redução por dominância}
+
+Dizemos que $u$ \emph{domina} $v$ quando $u$ e $v$ estão no mesmo grupo e
+$N'(u)\subseteq N'(v)$; se $N'(u)=N'(v)$, só o de menor índice domina o outro.
+Um vértice dominado pode ser removido: trocar $v$ por $u$ em qualquer solução
+não cria conflito (Lema~\ref{lem:dominancia}). Depois de remover os vértices
+dominados de todos os grupos, as arestas que chegam a eles também deixam de
+importar, o que pode criar novas dominâncias; por isso o processo é repetido
+até não haver mudança. Nas instâncias nsfnet, por exemplo, uma rota cujos
+enlaces estão todos contidos nos de outra rota da mesma conexão é removida.
+
+\subsubsection{Limites inferiores na raiz}
+
+\paragraph{Clique de grupos.} Seja $H$ o grafo cujos vértices são os grupos,
+com $V_i$ e $V_j$ adjacentes em $H$ quando \emph{todo} vértice de $V_i$ é
+adjacente a \emph{todo} vértice de $V_j$. Em qualquer seleção, os
+representantes de dois grupos adjacentes em $H$ são vizinhos em $G$; logo, os
+grupos de uma clique de $H$ precisam de cores distintas, e o tamanho $q$ de
+uma clique de $H$ é um limite inferior. A clique é buscada por um
+\emph{branch and bound} simples, limitado a $2\cdot 10^5$ nós; se o limite for
+atingido, usamos a maior clique encontrada, que continua sendo um limite
+válido. A clique também é usada na quebra de simetria
+(Seção~\ref{sec:ramificacao}).
+
+\paragraph{Cobertura por cliques.} Seja $\mathcal{F}=\{Q_1,\dots,Q_t\}$ uma
+família de cliques de $G$ e $w(v)$ o número de cliques de $\mathcal{F}$ que
+contêm $v$. Defina
+\[
+  W=\sum_{i=1}^{k}\ \min_{v\in V_i} w(v).
+\]
+Então $\chiP(G)\ge\lceil W/t\rceil$ (Lema~\ref{lem:cobertura}). Nas
+instâncias de redes ópticas, cada enlace da rede induz uma clique (todas as
+rotas que passam por ele), $w(v)$ é o comprimento da rota $v$ e o limite é o
+clássico limite de carga: o total de enlaces usados dividido pelo número de
+enlaces. Como o algoritmo não conhece a rede, as cliques são obtidas de forma
+gulosa: enquanto existir uma aresta $vu$ ainda não coberta, criamos uma clique
+maximal que contém $v$ e $u$. Em seguida, escolhemos a subfamília de duas
+formas (acrescentando cliques enquanto $W/t$ cresce, ou retirando de todas as
+cliques as que contribuem menos que a média $W/t$) e ficamos com o melhor
+valor.
+
+O limite inferior da raiz é $\LB=\max\{1,q,\lceil W/t\rceil\}$.
+
+\subsubsection{Limite superior inicial}
+
+A solução inicial é a da heurística do primeiro trabalho
+(Algoritmo~\ref{alg:guloso}), melhorada pelo guloso iterado de
+\cite{culberson1996}, adaptado à seleção. A cada iteração, as classes de cor
+da solução atual são reordenadas (em ordem inversa, da maior para a menor ou
+aleatoriamente) e os grupos são recoloridos com \emph{first-fit} nessa ordem:
+cada grupo recebe a primeira cor em que algum dos seus vértices cabe, testando
+primeiro o representante atual. Com isso, o número de cores nunca aumenta: os
+grupos da $j$-ésima classe sempre cabem em uma das $j$ primeiras cores, pois
+cabiam juntos na cor $j$ antes. O guloso iterado para quando atinge $\LB$,
+quando passa 20.000 iterações seguidas sem reduzir o número de cores ou
+quando esgota 5~s (ou 10\% do limite de tempo, se for menor). O valor
+resultante é o limite superior inicial $\UB_0$.
+
+\subsubsection{Ramificação e quebra de simetria}\label{sec:ramificacao}
+
+A busca trabalha sobre a instância reduzida. Um nó da árvore é uma
+\emph{atribuição parcial}: alguns grupos já têm um par (representante, cor) e
+os demais estão pendentes. Para cada cor $c$ já aberta, mantemos o conjunto
+$B_c$ dos vizinhos dos vértices que estão na cor $c$; um vértice $v$ pode
+receber a cor $c$ se, e somente se, $v\notin B_c$. Seja $u$ o número de cores
+abertas e $\UB$ o valor da incumbente. Em cada nó:
+
+\begin{enumerate}
+  \item Para cada grupo pendente $V_i$, contamos as cores viáveis: as cores
+    $c<u$ com algum vértice de $V_i$ fora de $B_c$, mais uma cor nova se
+    $u+1<\UB$. Se algum grupo não tem nenhuma opção, o nó é podado.
+  \item O grupo ramificado é o mais restrito, isto é, o com menos cores
+    viáveis; no empate, fica o grupo com maior $\min_{v\in V_i}d_i(v)$, isto é,
+    aquele cujo vértice menos conflitante ainda conflita com mais vértices.
+    Um grupo com uma única opção é escolhido de imediato. Esse é o critério do
+    DSATUR \cite{brelaz1979}, aplicado a grupos.
+  \item Cada filho atribui ao grupo escolhido um par $(v,c)$ viável, com $v$
+    em ordem crescente de grau. Cores ainda não usadas são equivalentes entre
+    si, então só uma cor nova (a cor $u$) é tentada.
+\end{enumerate}
+
+A clique de grupos $Q=\{V_{g_0},\dots,V_{g_{q-1}}\}$ da raiz também quebra
+simetria: o grupo $V_{g_j}$ só pode receber a cor $j$, e a busca começa com
+$u=q$ cores abertas. Um ramo é podado quando $u\ge\UB$ (não pode melhorar a
+incumbente) ou quando $\UB\le\LB$ (a incumbente já é ótima). Ao chegar a uma
+folha (nenhum grupo pendente), a solução tem $u<\UB$ cores e passa a ser a
+incumbente.
+
+\begin{algorithm}[ht]
+  \caption{Busca do \emph{branch and bound} (segundo trabalho)}\label{alg:bb}
+  \begin{algorithmic}[1]
+    \Procedure{Busca}{$u$, $R$} \Comment{$u$: cores abertas; $R$: grupos pendentes}
+      \If{$u \ge \UB$ \textbf{ou} $\UB \le \LB$} \Return \EndIf
+      \If{$R=\emptyset$}
+        \State incumbente $\gets$ atribuição atual; \quad $\UB \gets u$; \quad \Return
+      \EndIf
+      \ForAll{$V_i$ com $i\in R$}
+        \State $D_i \gets \{j\}$ se $V_i=V_{g_j}\in Q$; senão $D_i\gets\{0,\dots,u-1\}$
+        \State $C_i \gets \{c\in D_i : V_i\not\subseteq B_c\}$
+        \If{$V_i\notin Q$ \textbf{e} $u+1<\UB$} $C_i\gets C_i\cup\{u\}$ \EndIf
+        \If{$C_i=\emptyset$} \Return \Comment{poda por inviabilidade} \EndIf
+      \EndFor
+      \State $i \gets \arg\min_{i\in R}\,(|C_i|,\ -\min_{v\in V_i} d_i(v))$
+      \ForAll{$c\in C_i$ \textbf{e} $v\in V_i$ com $v\notin B_c$}
+        \State $r_i\gets v$; \quad $f_i\gets c$; \quad $B_c \gets B_c\cup N'(v)$
+        \State \Call{Busca}{$\max(u, c+1)$, $R\setminus\{i\}$}
+        \State desfaz a alteração em $B_c$
+      \EndFor
+    \EndProcedure
+  \end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Estratégias de busca}
+
+O mesmo procedimento \textsc{Busca} é usado de duas formas.
+\begin{itemize}
+  \item \emph{Descendente}: \textsc{Busca} é chamada uma vez, com $\UB$
+    igual ao valor da solução inicial; cada folha encontrada reduz $\UB$.
+    É o \emph{branch and bound} clássico, bom para melhorar a solução.
+  \item \emph{Ascendente}: para $t=\LB,\LB+1,\dots,\UB-1$, chamamos
+    \textsc{Busca} com $\UB$ temporariamente igual a $t+1$, o que só aceita
+    soluções com no máximo $t$ cores. Se a busca termina sem solução, está
+    provado que $\chiP(G)>t$, e $\LB$ passa a $t+1$; se encontra uma
+    solução, ela é ótima. É boa para provar limites inferiores.
+\end{itemize}
+A estratégia padrão, \emph{híbrida}, usa metade do tempo disponível na
+busca descendente e, se ela não terminar, o restante na ascendente. Sem limite
+de tempo, a busca descendente termina e a ascendente não é usada.
+
+Na implementação, os conjuntos de vértices ($N'(v)$, $B_c$, os grupos) são
+inteiros usados como vetores de bits: o bit $v$ ligado indica que o vértice
+$v$ está no conjunto. Assim, testar $v\notin B_c$ ou contar os vértices de
+$V_i$ fora de $B_c$ são operações sobre inteiros, feitas em código nativo pelo
+interpretador.
+
+\subsection{Busca tabu (este trabalho)}\label{sec:alg-tabu}
+
+A busca tabu tem duas camadas. A camada interna, o procedimento
+\textsc{TabuCol} (Algoritmo~\ref{alg:tabucol}), procura uma seleção com $c$
+cores sem conflitos. A camada externa (Algoritmo~\ref{alg:tabu}) parte da
+solução da heurística do primeiro trabalho e chama \textsc{TabuCol} com uma
+cor a menos enquanto ele tiver sucesso, no esquema de \cite{noronha2006}. As
+subseções abaixo descrevem cada parte.
+
+\subsubsection{Representação e função objetivo}
+
+Uma solução atribui a cada grupo $V_i$ um representante $r_i\in V_i$ e uma
+cor $f_i\in\{1,\dots,c\}$. Toda seleção é permitida, mas a coloração pode ter
+conflitos. A função objetivo é o número de \emph{conflitos}, isto é, de
+arestas entre representantes da mesma cor:
+\[
+  F(r,f)=\big|\{\{i,j\} : i\neq j,\ r_ir_j\in E,\ f_i=f_j\}\big|.
+\]
+Uma solução com $F=0$ é uma seleção com uma coloração própria de no máximo
+$c$ cores, isto é, uma solução viável do PCP. O grupo $V_i$ está \emph{em
+conflito} quando o seu representante tem algum vizinho da mesma cor.
+
+\subsubsection{Solução inicial}
+
+A solução inicial é a da heurística do primeiro trabalho
+(Algoritmo~\ref{alg:guloso}), sem o guloso iterado do B\&B. Ela é viável e
+usa $c_0$ cores. Como a heurística é determinística, essa solução é a mesma
+em todas as execuções, e o seu número de cores é o publicado no relatório do
+primeiro trabalho para cada instância; os testes conferem isso nas 280
+instâncias.
+
+\subsubsection{Vizinhança e avaliação incremental}
 
 Um movimento $(i,v,c')$ escolhe um grupo $V_i$ em conflito, um vértice $v\in
 V_i$ e uma cor $c'\in\{1,\dots,c\}$, com $(v,c')\neq(r_i,f_i)$, e faz $r_i\gets
 v$ e $f_i\gets c'$. Ele muda a cor do representante ($v=r_i$), troca o
-representante mantendo a cor ($c'=f_i$) ou faz as duas coisas. Ao contrário
-do TabuCol, que só muda cores, a vizinhança também percorre a escolha dos
-representantes, o que é a parte ``seletiva'' do problema. Só grupos em
-conflito são considerados, pois mexer em um grupo sem conflito não reduz $F$.
-Se $C$ é o conjunto de grupos em conflito, a vizinhança tem no máximo
-$|C|\cdot s\cdot c$ movimentos.
+representante mantendo a cor ($c'=f_i$) ou faz as duas coisas. O TabuCol só
+muda cores; aqui a vizinhança também percorre a escolha dos representantes,
+que é a parte ``seletiva'' do problema. Só grupos em conflito são
+considerados, pois mexer em um grupo sem conflito não reduz $F$. Se $C$ é o
+conjunto de grupos em conflito, a vizinhança tem no máximo $|C|\cdot s\cdot c$
+movimentos.
 
 Para avaliar os movimentos rapidamente, o algoritmo mantém a matriz
 \[
@@ -358,16 +635,17 @@ vértices envolvidos: $\gamma(u,f_i)$ diminui em 1 para todo $u\in N'(r_i)$ e
 $\gamma(u,c')$ aumenta em 1 para todo $u\in N'(v)$. Isso custa
 $O(d_i(r_i)+d_i(v))\subseteq O(\Delta')$.
 
-\subsection{Lista tabu e critério de aspiração}
+\subsubsection{Lista tabu e critério de aspiração}
 
 Quando o grupo $V_i$ sai do par $(r_i,f_i)$, esse par fica tabu durante
 \[
   t = U(0,a) + \lfloor \alpha F\rfloor
 \]
 iterações, onde $U(0,a)$ é um inteiro sorteado uniformemente entre $0$ e $a$ e
-$F$ é o número de conflitos depois do movimento. É a regra de
-\cite{galinier1999}: a parte aleatória evita ciclos, e a parte proporcional a
-$F$ aumenta a diversificação quando a solução está longe de ser viável. Um
+$F$ é o número de conflitos depois do movimento. É uma variante da regra de
+\cite{galinier1999}, que usa o número de vértices em conflito no lugar de
+$F$. A parte aleatória evita ciclos, e a parte proporcional aos conflitos
+aumenta a diversificação quando a solução está longe de ser viável. Um
 movimento $(i,v,c')$ é tabu se o par $(v,c')$ está tabu, e só é aceito, pelo
 critério de aspiração, se levar a menos conflitos que a melhor solução vista
 ($F+\delta<F^*$). A lista é guardada como uma matriz $T(v,c')$ com a iteração
@@ -395,17 +673,17 @@ faz o movimento permitido de menor $\delta$; empates são decididos ao acaso.
   \end{algorithmic}
 \end{algorithm}
 
-\subsection{Redução do número de cores e critério de parada}
+\subsubsection{Redução do número de cores e critério de parada}
 
 A camada externa (Algoritmo~\ref{alg:tabu}) começa com a solução gulosa, que
 usa $c_0$ cores. Enquanto houver tempo, ela retira a cor com menos grupos, dá
 a cada grupo dessa cor uma cor sorteada entre as $c-1$ que ficam e chama
-\textsc{TabuCol}. Escolher a classe menor faz a busca começar com poucos
-conflitos. Se \textsc{TabuCol} zera os conflitos, a solução passa a ser a
-melhor conhecida e o processo se repete com uma cor a menos; antes disso, as
-cores são renumeradas para $1,\dots,c'$, pois alguma cor pode ter ficado
-vazia. Se \textsc{TabuCol} para sem zerar os conflitos, o algoritmo termina e
-devolve a última solução viável.
+\textsc{TabuCol}. É o esquema de \cite{noronha2006}, com a escolha da menor
+classe, para que a busca comece com poucos conflitos. Se \textsc{TabuCol}
+zera os conflitos, a solução passa a ser a melhor conhecida e o processo se
+repete com uma cor a menos; antes disso, as cores são renumeradas para
+$1,\dots,c'$, pois alguma cor pode ter ficado vazia. Se \textsc{TabuCol} para
+sem zerar os conflitos, o algoritmo termina e devolve a última solução viável.
 
 \textsc{TabuCol} para quando $\mathit{max\_sem\_melhora}$ iterações seguidas
 não reduzem $F^*$, ou quando o limite de tempo é atingido (60~s por execução,
@@ -431,46 +709,209 @@ instâncias grandes.
   \end{algorithmic}
 \end{algorithm}
 
-\subsection{Implementação}
+\subsection{Implementação}\label{sec:implementacao}
 
-O algoritmo foi implementado em Python~3, usando apenas a biblioteca padrão.
-As matrizes $\gamma$ e $T$ são listas de listas com $n\times c$ posições, e os
-conjuntos $N'(v)$ são listas calculadas uma vez no início. Cada execução usa
-um gerador pseudoaleatório próprio (\texttt{random.Random(semente)}), de modo
-que execuções com a mesma semente dão o mesmo resultado. O código está
-organizado assim:
+Os três algoritmos foram implementados em Python~3, usando apenas a biblioteca
+padrão. O B\&B está no repositório do segundo trabalho
+(Seção~\ref{sec:instancias}). O repositório deste trabalho contém a busca
+tabu, a heurística do primeiro trabalho, que gera a solução inicial, e os
+resultados publicados dos dois trabalhos anteriores, usados nas comparações.
+Na busca
+tabu, as matrizes $\gamma$ e $T$ são listas de listas com $n\times c$
+posições, e os conjuntos $N'(v)$ são listas calculadas uma vez no início. Cada
+execução usa um gerador pseudoaleatório próprio
+(\texttt{random.Random(semente)}), de modo que execuções com a mesma semente
+dão o mesmo resultado. O código está organizado assim:
 \begin{itemize}
   \item \texttt{meta.py}: a busca tabu (\texttt{tabucol} e
     \texttt{busca\_tabu}) e os parâmetros padrão;
   \item \texttt{sgcp.py}: leitura das instâncias, heurística do primeiro
-    trabalho e validador, sem alterações;
-  \item \texttt{exato.py}: o B\&B do segundo trabalho, sem alterações, usado
-    nos testes;
+    trabalho (a solução inicial) e validador;
+  \item \texttt{dados.py}: leitura dos valores da literatura e dos resultados
+    publicados dos trabalhos anteriores, guardados em
+    \texttt{resultados/anteriores/} junto com a origem de cada arquivo;
   \item \texttt{main.py}: interface de terminal. Um menu permite escolher o
-    conjunto e depois a instância (ou o arquivo é passado na linha de comando);
-    a heurística e várias execuções da busca tabu são feitas, com o progresso
-    mostrado na tela, e um relatório com os dados da instância, as cores e o
-    tempo de cada método, o melhor valor, a média, o pior valor, o número de
-    execuções que chegaram ao melhor valor, o afastamento em relação à
-    literatura e a melhor solução (representante e cor de cada grupo e tarefas
-    de cada trabalhador) com o seu valor é mostrado na tela e salvo em
-    \texttt{resultados/};
-  \item \texttt{ajuste.py}: ajuste de parâmetros
-    (Seção~\ref{sec:ajuste});
-  \item \texttt{experimentos.py}: executa os métodos em todas as instâncias e
-    gera as tabelas de resultados;
-  \item \texttt{testes.py}: testes automatizados.
+    conjunto e depois a instância (ou o arquivo é passado na linha de
+    comando). A busca tabu é executada várias vezes, com o progresso mostrado
+    na tela, e um relatório é mostrado na tela e salvo em
+    \texttt{resultados/}. Ele traz os dados da instância, as cores da
+    heurística e do B\&B segundo os relatórios anteriores, o melhor valor, a
+    média e o pior valor das execuções, o número de execuções que chegaram ao
+    melhor valor, o tempo médio, a melhor solução conhecida, os afastamentos
+    em relação a ela e à literatura, e a melhor solução (representante e cor
+    de cada grupo e tarefas de cada trabalhador) com o seu valor;
+  \item \texttt{ajuste.py}: ajuste de parâmetros (Seção~\ref{sec:ajuste});
+  \item \texttt{experimentos.py} e \texttt{tabelas.py}: executam a busca tabu
+    em todas as instâncias e geram as tabelas de resultados, inclusive a do
+    Apêndice~\ref{app:instancias};
+  \item \texttt{testes.py}: testes automatizados (Seção~\ref{sec:correcao-tabu}).
 \end{itemize}
 Toda solução passa pelo validador antes de ser mostrada ou salva. Para
 executar, basta rodar, na pasta do projeto, \texttt{python main.py} (menu) ou
 \texttt{python main.py instancias/exemplo/toy.txt} (instância direta, com
-\texttt{--execucoes}, \texttt{--semente} e \texttt{--limite}). Em alguns
-sistemas o comando é \texttt{python3}.
+\texttt{--execucoes}, \texttt{--semente}, \texttt{--limite} e
+\texttt{--max-sem-melhora}). Em alguns sistemas o comando é
+\texttt{python3}.
 
 % ---------------------------------------------------------------------------
-\section{Correção e análise de complexidade}\label{sec:analise}
+\section{Correção e análise de complexidade}\label{sec:correcao}
 
-\begin{teorema}
+\subsection{\emph{Branch and bound}}\label{sec:correcao-bb}
+
+Escrevemos $\chiP$ para o valor ótimo da instância original.
+
+\begin{lema}\label{lem:dominancia}
+  A redução por dominância não altera o valor ótimo.
+\end{lema}
+
+\begin{proof}
+  Remover vértices não cria soluções novas, então o ótimo não diminui. Para
+  ver que ele não aumenta, seja $(S,f)$ uma solução e $v\in S\cap V_i$ um
+  vértice dominado por $u\in V_i$, isto é, $N'(u)\subseteq N'(v)$. Troque $v$
+  por $u$, mantendo a cor $f(v)$. Todo vizinho de $u$ na nova seleção pertence
+  a $N'(u)\subseteq N'(v)$ e, portanto, já era vizinho de $v$, com cor
+  diferente de $f(v)$. A nova solução é própria e usa o mesmo número de cores.
+  Repetindo a troca, obtemos uma solução com o mesmo número de cores que só
+  usa vértices não dominados (a relação de dominância é acíclica graças ao
+  desempate pelo menor índice). Removido $v$, as arestas que chegam a ele não
+  aparecem em nenhuma seleção da instância reduzida, então apagá-las preserva
+  o conjunto de soluções; as rodadas seguintes aplicam o mesmo argumento à
+  instância reduzida.
+\end{proof}
+
+\begin{lema}\label{lem:clique}
+  Se $Q$ é uma clique de $H$ com $q$ grupos, então $\chiP\ge q$.
+\end{lema}
+
+\begin{proof}
+  Para quaisquer dois grupos de $Q$, todo vértice de um é adjacente a todo
+  vértice do outro, em particular os seus representantes. Logo, os $q$
+  representantes formam uma clique em $G[S]$, para toda seleção $S$, e
+  precisam de $q$ cores distintas.
+\end{proof}
+
+\begin{lema}\label{lem:cobertura}
+  Para toda família de $t\ge1$ cliques de $G$, $\chiP\ge\lceil W/t\rceil$.
+\end{lema}
+
+\begin{proof}
+  Seja $(S,f)$ uma solução ótima. Cada classe de cor $f^{-1}(c)$ é um
+  conjunto independente, logo contém no máximo um vértice de cada clique
+  $Q_j$; assim, $\sum_{v\in f^{-1}(c)}w(v)\le t$. Somando sobre as $\chiP$
+  classes, $\sum_{v\in S}w(v)\le t\,\chiP$. Por outro lado, $S$ tem um vértice
+  de cada grupo, então $\sum_{v\in S}w(v)\ge\sum_i\min_{v\in V_i}w(v)=W$.
+  Daí $\chiP\ge W/t$ e, como $\chiP$ é inteiro, $\chiP\ge\lceil W/t\rceil$.
+\end{proof}
+
+\begin{lema}\label{lem:caminho}
+  Considere uma chamada de \textsc{Busca} com valor $\UB$ e suponha que exista
+  uma solução da instância reduzida com $c^\star<\UB$ cores. Então a busca
+  encontra uma solução com no máximo $c^\star$ cores, a menos que antes disso
+  $\UB$ caia para um valor $\le c^\star$ ou para $\LB$.
+\end{lema}
+
+\begin{proof}
+  Seja $(S,f)$ essa solução. Como os grupos de $Q$ estão em uma clique, eles
+  têm cores distintas em $f$; renomeando as cores, podemos supor que
+  $V_{g_j}$ tem a cor $j$. Construímos um caminho da raiz até uma folha que
+  ``segue'' $(S,f)$, mantendo um mapeamento injetivo $\pi$ das cores de $f$
+  para as cores da busca, com $\pi(j)=j$ para $j<q$. Em cada nó, seja $V_i$ o
+  grupo escolhido e $v$ o seu representante em $S$. Se $f(v)$ já está
+  mapeada, tomamos o filho $(v,\pi(f(v)))$; caso contrário, $V_i\notin Q$ e
+  tomamos o filho $(v,u)$, a cor nova, fazendo $\pi(f(v))=u$. Por
+  construção, a cor $\pi(f(v))$ da busca só contém vértices de $S$ com cor
+  $f(v)$, que não são vizinhos de $v$; logo $v\notin B_{\pi(f(v))}$ e o par é
+  viável. O número de cores abertas no caminho é o número de cores de $f$
+  mapeadas, no máximo $c^\star$. Assim, as podas não atingem o caminho: a poda
+  por $u\ge\UB$ exigiria $c^\star\ge\UB$; a cor nova é oferecida porque
+  $u+1\le c^\star<\UB$; e nenhum grupo fica sem opção, pois o par seguido por
+  $(S,f)$ continua viável. A busca em profundidade percorre todos os filhos
+  não podados, então chega à folha desse caminho, que tem no máximo $c^\star$
+  cores, ou antes disso reduz $\UB$ para no máximo $c^\star$ ou para $\LB$.
+\end{proof}
+
+\begin{teorema}\label{teo:correcao}
+  Sem limite de tempo, o \emph{branch and bound} termina e devolve uma
+  solução viável com $\chiP$ cores. Com limite de tempo, ele devolve uma
+  solução viável com $\UB$ cores e um valor $\LB$ tais que
+  $\LB\le\chiP\le\UB$.
+\end{teorema}
+
+\begin{proof}
+  \emph{Viabilidade}: a incumbente inicial vem da heurística e do guloso
+  iterado, que só produzem colorações próprias; as folhas da busca também,
+  porque um par $(v,c)$ só é usado se $v\notin B_c$. Toda solução ainda é
+  conferida pelo validador. Logo $\UB\ge\chiP$ em todo momento.
+
+  \emph{Terminação}: a árvore tem profundidade $k$ (cada nível atende um
+  grupo) e cada nó tem no máximo $s\cdot(u+1)$ filhos, então é finita.
+
+  \emph{Limite inferior}: pelos Lemas~\ref{lem:dominancia},
+  \ref{lem:clique} e~\ref{lem:cobertura}, o $\LB$ da raiz é um limite
+  inferior para $\chiP$. Na estratégia ascendente, $\LB$ só passa a $t+1$
+  quando a busca com $\UB=t+1$ termina sem solução; pelo
+  Lema~\ref{lem:caminho} com $c^\star\le t$, isso só ocorre se não existe
+  solução com no máximo $t$ cores, isto é, se $\chiP>t$.
+
+  \emph{Otimalidade}: na busca descendente sem limite de tempo, suponha que
+  ela termine com $\UB>\chiP$. Pelo Lema~\ref{lem:dominancia}, existe solução
+  ótima da instância reduzida com $c^\star=\chiP<\UB$ cores, e pelo
+  Lema~\ref{lem:caminho} a busca teria encontrado uma solução com no máximo
+  $\chiP$ cores ou reduzido $\UB$ para $\LB\le\chiP$, uma contradição. Na
+  ascendente, a primeira meta $t$ com solução é ótima, pois $t-1$ já foi
+  refutada (ou $t=\LB$). Por fim, a poda por $\UB\le\LB$ só é aplicada
+  quando a incumbente já é ótima.
+\end{proof}
+
+No segundo trabalho, a correção também foi conferida experimentalmente: os
+testes daquele repositório comparam o resultado do B\&B com uma força bruta em
+300 instâncias aleatórias pequenas e verificam, em instâncias da literatura com
+o tempo esgotando no meio da busca, que $\LB\le\chiP\le\UB$ para o valor ótimo
+publicado.
+
+Para a complexidade, seja $w$ o tamanho da palavra de máquina, de modo que uma
+operação sobre um vetor de $n$ bits custa $O(\lceil n/w\rceil)$, e seja
+$c\le k$ o número de cores abertas.
+
+\paragraph{Pré-processamento.} Cada rodada da redução por dominância compara
+os pares de vértices de cada grupo, com custo
+$O(\sum_i|V_i|^2\cdot n/w)\subseteq O(sn^2/w)$, e há no máximo $n$ rodadas,
+pois cada rodada que continua remove pelo menos um vértice. A construção de
+$H$ custa $O(k^2 s\cdot n/w)$, e a busca da clique de grupos é limitada a
+$2\cdot10^5$ nós. A cobertura gulosa por cliques cria no máximo $m$ cliques,
+cada uma em $O(n^2/w)$, e a escolha da família custa $O(m^2 s)$ por rodada.
+A heurística do primeiro trabalho custa $O(n\log n+cn+m)$, e cada iteração do
+guloso iterado, $O(k\,s\,c\cdot n/w)$. Todo o pré-processamento é polinomial.
+
+\paragraph{Custo por nó.} A escolha do grupo percorre os grupos pendentes e,
+para cada um, as cores abertas, contando bits: $O(k\,c\cdot n/w)$. A geração
+dos filhos custa $O(s\,c)$, e cada filho atualiza um único $B_c$ em
+$O(n/w)$. O custo por nó é, portanto, $O(k\,c\cdot n/w)$.
+
+\paragraph{Número de nós.} Cada folha corresponde a uma seleção e a uma
+partição dos $k$ grupos em classes de cor rotuladas em ordem canônica (a cor
+nova é sempre a de menor índice livre, e as cores da clique $Q$ são fixas).
+Assim, há no máximo $\prod_i|V_i|\cdot \mathcal{B}_k$ folhas, onde
+$\mathcal{B}_k$ é o número de Bell (o número de partições de um conjunto de
+$k$ elementos), e no máximo $k$ vezes isso de nós, pois a profundidade é $k$.
+O tempo de pior caso é
+\[
+  O\Big(\prod_{i=1}^{k}|V_i|\cdot \mathcal{B}_k\cdot k^2 c\cdot \frac{n}{w}\Big),
+\]
+exponencial em $k$, como esperado para um problema NP-difícil. A quebra de
+simetria evita o fator $c^k$ (ou $k!$) de uma enumeração que trata as cores
+como distinguíveis. O limite acima é de pior caso: as podas por limite e por
+inviabilidade descartam subárvores inteiras, e quando $\LB=\UB$ na raiz nenhum
+nó é explorado.
+
+\paragraph{Memória.} A instância usa $O(n+m)$; a busca guarda a atribuição
+parcial e os conjuntos $B_c$, em $O(k+c\cdot n/w)$, e a pilha de recursão tem
+profundidade $k$. Cada nível guarda a lista de filhos, com $O(s\,c)$ pares,
+somando $O(k\,s\,c)$.
+
+\subsection{Busca tabu}\label{sec:correcao-tabu}
+
+\begin{teorema}\label{teo:tabu}
   A busca tabu sempre devolve uma solução viável do PCP, com o número de cores
   informado e no máximo $c_0$ cores, o valor da heurística do primeiro
   trabalho.
@@ -487,12 +928,32 @@ sistemas o comando é \texttt{python3}.
   diminui, então ele nunca passa de $c_0$.
 \end{proof}
 
-A correção da implementação também é conferida pelos testes. O validador é
-aplicado a toda solução. Um teste roda \textsc{TabuCol} com poucas cores, para
-que a busca termine com conflitos, e confere que o valor de $F$ mantido de
-forma incremental é igual ao recalculado do zero. Outro teste compara a busca
-tabu com o B\&B em 100 instâncias aleatórias pequenas: a solução é sempre
-viável e nunca usa menos cores que o ótimo.
+A busca tabu não prova otimalidade, e o teorema não diz nada sobre a
+qualidade da solução. Validamos a implementação em duas etapas.
+
+A primeira, feita com testes automatizados, confere se o código faz o que o
+algoritmo descreve. O validador é aplicado a toda solução. Um teste roda
+\textsc{TabuCol} com poucas cores, para que a busca termine com conflitos, e
+confere que o valor de $F$ mantido de forma incremental é igual ao
+recalculado do zero. Outro compara a busca tabu com uma força bruta, que
+enumera todas as seleções e colorações e por isso sempre encontra o ótimo, em
+200 instâncias aleatórias pequenas geradas pelo próprio teste (até 7 grupos
+de até 3 vértices). Usamos instâncias geradas, e não as do banco, por dois
+motivos. Primeiro, nelas um erro tem uma única explicação: são pequenas o
+bastante para que uma heurística correta sempre chegue ao ótimo, então, se a
+busca tabu errasse alguma, a causa seria um defeito no código. Nas instâncias
+do banco, ficar acima da referência pode ser só uma limitação da heurística,
+como acontece em 16 instâncias ring (Seção~\ref{sec:discussao}). Segundo, o
+teste roda em poucos segundos, enquanto o experimento completo leva cerca de
+30~min, e por isso pode ser repetido depois de qualquer mudança no código. Nas
+200 instâncias, a solução foi sempre viável e chegou ao ótimo em todas. Um
+terceiro teste confere que a heurística usada como solução inicial reproduz,
+nas 280 instâncias, as cores publicadas no relatório do primeiro trabalho.
+
+A segunda etapa são os experimentos da Seção~\ref{sec:experimentos}, nas
+instâncias da literatura. Lá a busca tabu é comparada com os ótimos
+publicados e com os resultados dos dois trabalhos anteriores, e o que se mede
+é a qualidade das soluções e o tempo.
 
 Seja $c\le k$ o número de cores da iteração corrente.
 
@@ -521,9 +982,10 @@ no máximo $c_0-1<k$ chamadas. O tempo total de pior caso é, portanto,
   O\big(k\cdot m\cdot \mathit{max\_sem\_melhora}\cdot(k\,s\,c+\Delta')\big),
 \]
 polinomial no tamanho da instância para $\mathit{max\_sem\_melhora}$ fixo,
-além de limitado pelo tempo máximo de 60~s. É a diferença essencial em
-relação ao B\&B, cujo pior caso é exponencial em $k$: a busca tabu tem custo
-controlado, mas não dá garantia de otimalidade.
+além de limitado pelo tempo máximo de 60~s. Essa é a principal diferença em
+relação ao B\&B, cujo pior caso é exponencial em $k$
+(Seção~\ref{sec:correcao-bb}): a busca tabu tem custo controlado, mas não dá
+garantia de otimalidade.
 
 \paragraph{Memória.} A instância usa $O(n+m)$, as matrizes $\gamma$ e $T$
 usam $O(nc)$ e as soluções atual e melhor, $O(k)$. O total é $O(nc+m)$.
@@ -531,9 +993,9 @@ usam $O(nc)$ e as soluções atual e melhor, $O(k)$. O total é $O(nc+m)$.
 % ---------------------------------------------------------------------------
 \section{Experimentos}\label{sec:experimentos}
 
-\subsection{Instâncias}
+\subsection{Instâncias}\label{sec:instancias}
 
-Usamos as mesmas instâncias dos trabalhos anteriores: o banco clássico do PCP,
+Os três trabalhos usam as mesmas instâncias: o banco clássico do PCP,
 distribuído pelo grupo de C. C. Ribeiro e mantido no repositório de
 \cite{santini2017}, que acompanha \cite{furini2018}. A
 Tabela~\ref{tab:instancias} resume os três conjuntos.
@@ -567,66 +1029,237 @@ Tabela~\ref{tab:instancias} resume os três conjuntos.
   \end{tabular}
 \end{table}
 
-As instâncias chegam a 760 vértices e 117 mil arestas, e permitem comparar os
+As instâncias chegam a 760 vértices e 117 mil arestas, tamanho suficiente para
+que nenhuma enumeração completa seja viável. Elas também permitem comparar os
 resultados com os valores ótimos publicados, por isso não foi preciso criar um
-gerador. O código, as instâncias e os resultados deste trabalho são entregues
-junto com este relatório.
-% PREENCHER: link do repositório do Trabalho 3, se houver.
-Os do primeiro e do segundo trabalhos estão em
-\url{https://github.com/pondof/trab1PAA} e
-\url{https://github.com/Cabetoln/trab2paa}.
+gerador. O código, as instâncias e os resultados deste trabalho estão em
+\url{https://github.com/pondof/trab3paa}; os do primeiro e do segundo
+trabalhos, em \url{https://github.com/pondof/trab1PAA} e
+\url{https://github.com/Cabetoln/trab2paa}. As instâncias originais e o código
+de \cite{furini2018} estão em
+\url{https://github.com/alberto-santini/selective-graph-colouring}.
 
-\subsection{Metodologia}
+\subsection{Metodologia}\label{sec:metodologia}
 
-Os experimentos foram executados em um computador com processador Apple M2
-Pro (6 núcleos de desempenho e 4 de eficiência), 16~GB de memória e macOS~26,
-usando CPython~3.15.2, sem nenhuma biblioteca externa. A busca tabu foi
-executada 10 vezes em cada instância, com as sementes 1 a 10 e um limite de
-60~s por execução. Para encurtar o experimento, seis instâncias rodaram ao
-mesmo tempo, cada uma em um processo próprio com uma única \emph{thread}. Os
-tempos foram medidos com \texttt{time.perf\_counter}, incluem a heurística
-gulosa que gera a solução inicial e não incluem a leitura do arquivo.
+\paragraph{Busca tabu.} Os experimentos deste trabalho foram executados em um
+computador com processador Apple M2 Pro (6 núcleos de desempenho e 4 de
+eficiência), 16~GB de memória e macOS~26, usando CPython~3.15.2, sem nenhuma
+biblioteca externa. A busca tabu foi executada 10 vezes em cada instância, com
+as sementes 1 a 10 e um limite de 60~s por execução. Para encurtar o
+experimento, seis instâncias rodaram ao mesmo tempo, cada uma em um processo
+próprio com uma única \emph{thread}. Os tempos foram medidos com
+\texttt{time.perf\_counter}, incluem a heurística gulosa que gera a solução
+inicial e não incluem a leitura do arquivo. O experimento completo leva cerca
+de 30~min com seis processos (2,8~h de processamento) e é reproduzido com
+\texttt{python experimentos.py --execucoes 10 --processos 6} na pasta do
+projeto. O resultado de cada instância vai para \texttt{resultados/tabu.csv},
+e \texttt{python tabelas.py} gera, a partir dele, as tabelas em
+\texttt{resultados/tabela\_tabu.md} e a do Apêndice~\ref{app:instancias}.
+A parada normal é por número de iterações, e nenhuma instância chegou perto
+do limite de 60~s (a maior média por execução foi de 15~s). Por isso, uma nova
+rodada com as mesmas sementes dá os mesmos valores, mudando só os tempos;
+conferimos isso em quatro instâncias. Todas as 2.800 soluções passaram pelo
+validador.
 
-Os resultados do B\&B são os do segundo trabalho, obtidos na mesma máquina
-com 60~s por instância (com CPython~3.14.3) e lidos do arquivo
-\texttt{resultados/bb\_t2.csv}, sem nova execução. A heurística do primeiro
-trabalho é determinística e foi executada de novo na mesma rodada da busca
-tabu.
+\paragraph{Trabalhos anteriores.} Os resultados da heurística e do B\&B são
+os publicados nos relatórios dos dois trabalhos anteriores, sem nova
+execução, e estão guardados no repositório deste trabalho, com a origem de
+cada arquivo. A heurística do primeiro trabalho foi executada em um notebook
+com processador Intel Core i7-1365U, 32~GB de memória, Windows 11 e
+CPython~3.13; ela levou em média 0,18, 0,13 e 0,67~ms por instância em
+nsfnet, random e ring, e no máximo 3,4~ms. O B\&B foi executado na mesma
+máquina da busca tabu, com CPython~3.14.3, a estratégia híbrida e 60~s por
+instância, contados desde o início do pré-processamento, também com seis
+instâncias em paralelo. Na rodada do B\&B, a heurística foi executada de novo,
+e é esse tempo, medido na máquina do segundo trabalho, que aparece na
+Tabela~\ref{tab:resumo-bb}. O limite de 60~s foi escolhido no segundo
+trabalho para que o experimento completo possa ser repetido em menos de meia
+hora com seis processos; ele é baixo perto do que a literatura usa, já que os
+métodos exatos de \cite{furini2018} chegam a uma hora por instância.
 
-Para cada instância, a \emph{melhor solução conhecida} ($\BKS$) é o menor
-número de cores entre o valor de referência da literatura (Tabelas~2 e~3 de
-\cite{furini2018}, disponível para 187 dos 280 arquivos), o B\&B e a melhor
-execução da busca tabu. Ela é \emph{exata} quando há ótimo provado, na
-literatura ou pelo B\&B, o que acontece em 246 instâncias; nas outras 34, é
-o melhor valor heurístico. O afastamento (gap) de um valor $x$ é
-$100\cdot(x-\BKS)/\BKS$. Para cada instância registramos: o tempo médio de
-execução, o valor da melhor solução das 10 execuções, a média dos valores
-das 10 execuções, o afastamento de ambos para a $\BKS$, a própria $\BKS$ e o
-número de execuções que alcançaram a melhor solução do algoritmo
-(\emph{acertos}).
+\paragraph{Referências e métricas.} Os valores de referência são os das
+Tabelas~2 e~3 de \cite{furini2018}. Eles cobrem 187 dos 280 arquivos. Em 180
+deles o valor é ótimo comprovado; nos outros 7 (\texttt{n90p2t2s4},
+\texttt{n90p3t2s4} e as cinco cópias de \texttt{ring\_n20p1.0s1}) é o melhor
+valor conhecido. Para cada instância, a \emph{melhor solução conhecida}
+($\BKS$) é o menor número de cores entre o valor de referência, o B\&B e a
+melhor execução da busca tabu. Ela é \emph{exata} quando há ótimo provado, na
+literatura ou pelo B\&B, o que acontece em 246 instâncias; nas outras 34, é o
+melhor valor heurístico. O afastamento (gap) de um valor $x$ é
+$100\cdot(x-\BKS)/\BKS$. No relatório do segundo trabalho, o gap era medido
+em relação ao valor de referência e só nas 187 instâncias com referência; por
+isso os gaps das Tabelas~\ref{tab:resumo-bb} e~\ref{tab:comparacao} diferem
+para os mesmos métodos. Para a busca tabu, registramos em cada instância o
+tempo médio de execução, o valor da melhor solução das 10 execuções, a média
+dos valores das 10 execuções, o afastamento de ambos para a $\BKS$, a própria
+$\BKS$ e o número de execuções que alcançaram a melhor solução do algoritmo
+(\emph{acertos}). A comparação estatística com o B\&B usa o teste do sinal
+bilateral, calculado de forma exata em Python puro.
 
-O experimento completo leva cerca de 30~min com seis processos (2,8~h de
-processamento) e é reproduzido com \texttt{python experimentos.py
---execucoes 10 --processos 6} na pasta do projeto. O resultado de cada
-instância vai para \texttt{resultados/tabu.csv}, e as tabelas, para
-\texttt{resultados/tabela\_tabu.md}, que também traz a tabela completa,
-instância por instância. Todas as 2.800 soluções passaram pelo validador.
+\subsection{Resultados do \emph{branch and bound} (segundo trabalho)}\label{sec:res-bb}
 
-\subsection{Ajuste de parâmetros}\label{sec:ajuste}
+Esta subseção reproduz os resultados do relatório do segundo trabalho, que
+servem de base para a comparação com a busca tabu. A
+Tabela~\ref{tab:resumo-bb} compara o B\&B com a heurística do primeiro
+trabalho (T1) em cada conjunto. As médias de cores e de tempo são sobre todas
+as instâncias; os gaps, sobre as instâncias com referência e em relação a
+ela. A coluna ``Ótimo provado'' conta as instâncias em que o algoritmo
+terminou com $\LB=\UB$, e entre parênteses quantas delas foram resolvidas já
+na raiz, sem explorar nenhum nó.
+
+\begin{table}[ht]
+  \centering
+  \caption{Resumo por conjunto no segundo trabalho: heurística do primeiro
+    trabalho (T1) e \emph{branch and bound} (B\&B) com limite de 60~s.}
+  \label{tab:resumo-bb}
+  \footnotesize\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lrrrrrrrrrr}
+    \toprule
+    & & Ótimo & \multicolumn{3}{c}{Cores (média)} & \multicolumn{2}{c}{Tempo médio} & Com & \multicolumn{2}{c}{Gap médio (\%)} \\
+    \cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(lr){10-11}
+    Conjunto & Inst. & provado & T1 & B\&B & $\LB$ & T1 (ms) & B\&B (s) & ref. & T1 & B\&B \\
+    \midrule
+    nsfnet & 50  & 25 (24) & 9,66  & 8,08  & 7,52  & 0,17 & 30,0 & 32 & 19,17 & 0,00 \\
+    random & 80  & 54 (1)  & 9,74  & 7,00  & 6,54  & 0,10 & 23,5 & 56 & 43,30 & 2,37 \\
+    ring   & 150 & 48 (40) & 22,70 & 19,73 & 18,08 & 0,71 & 41,1 & 99 & 18,83 & 2,35 \\
+    \midrule
+    total  & 280 & 127 (65) & & & & & & 187 & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A Tabela~\ref{tab:grupos-bb} detalha os resultados por grupo de instâncias.
+Além das cores da heurística e do B\&B, ela mostra o limite superior inicial
+($\UB_0$, depois do guloso iterado) e o limite inferior final ($\LB$). A
+coluna ``Ref.'' traz o número de instâncias do grupo com valor de referência
+e, entre parênteses, em quantas delas o B\&B chegou a esse valor.
+
+\begin{table}[ht]
+  \centering
+  \caption{Resultados do segundo trabalho por grupo de instâncias: médias de
+    $n$, das cores da heurística (T1), do limite superior inicial ($\UB_0$),
+    do B\&B e do limite inferior final ($\LB$), e tempo médio do B\&B.}
+  \label{tab:grupos-bb}
+  \footnotesize\setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{llrrrrrrrrr}
+    \toprule
+    Conjunto & Grupo & Inst. & $n$ & Ótimo & T1 & $\UB_0$ & B\&B & $\LB$ & Ref. & Tempo (s) \\
+    \midrule
+    random & $n=20$,  $p=0{,}5$ & 5 & 20  & 5 & 3,4  & 3,0  & 3,0  & 3,0  & 0     & 0,09 \\
+           & $n=40$,  $p=0{,}5$ & 5 & 40  & 5 & 6,0  & 4,0  & 4,0  & 4,0  & 0     & 0,28 \\
+           & $n=60$,  $p=0{,}5$ & 5 & 60  & 5 & 7,6  & 5,6  & 5,0  & 5,0  & 1 (1) & 0,53 \\
+           & $n=70$,  $p=0{,}5$ & 5 & 70  & 5 & 8,4  & 6,0  & 6,0  & 6,0  & 3 (3) & 1,10 \\
+           & $n=80$,  $p=0{,}5$ & 5 & 80  & 5 & 9,2  & 7,0  & 6,0  & 6,0  & 5 (5) & 5,63 \\
+           & $n=90$,  $p=0{,}5$ & 5 & 90  & 4 & 9,6  & 7,4  & 7,0  & 6,8  & 5 (5) & 28,22 \\
+           & $n=100$, $p=0{,}5$ & 5 & 100 & 2 & 10,4 & 8,0  & 7,4  & 6,8  & 5 (3) & 44,59 \\
+           & $n=120$, $p=0{,}5$ & 5 & 120 & 0 & 12,0 & 9,0  & 9,0  & 7,0  & 5 (0) & 60,00 \\
+           & $n=90$,  $p=0{,}1$ & 5 & 90  & 5 & 3,6  & 3,0  & 2,8  & 2,8  & 5 (5) & 0,59 \\
+           & $n=90$,  $p=0{,}2$ & 5 & 90  & 5 & 5,2  & 4,0  & 3,8  & 3,8  & 5 (5) & 1,14 \\
+           & $n=90$,  $p=0{,}3$ & 5 & 90  & 5 & 7,0  & 5,0  & 5,0  & 5,0  & 5 (5) & 5,14 \\
+           & $n=90$,  $p=0{,}4$ & 5 & 90  & 5 & 8,8  & 6,0  & 5,8  & 5,8  & 5 (5) & 11,84 \\
+           & $n=90$,  $p=0{,}6$ & 5 & 90  & 3 & 11,8 & 9,0  & 8,4  & 8,0  & 4 (3) & 36,13 \\
+           & $n=90$,  $p=0{,}7$ & 5 & 90  & 0 & 14,0 & 10,8 & 10,0 & 9,0  & 0     & 60,00 \\
+           & $n=90$,  $p=0{,}8$ & 5 & 90  & 0 & 17,4 & 13,0 & 12,4 & 11,2 & 4 (2) & 60,00 \\
+           & $n=90$,  $p=0{,}9$ & 5 & 90  & 0 & 21,4 & 16,8 & 16,4 & 14,4 & 4 (2) & 60,00 \\
+    \midrule
+    nsfnet & $p=0{,}1$ & 5 & 26  & 5 & 2,8  & 2,4  & 2,4  & 2,4  & 0     & 0,00 \\
+           & $p=0{,}2$ & 5 & 53  & 5 & 4,6  & 4,0  & 4,0  & 4,0  & 0     & 0,13 \\
+           & $p=0{,}3$ & 5 & 79  & 4 & 7,0  & 5,4  & 5,4  & 5,2  & 0     & 12,00 \\
+           & $p=0{,}4$ & 5 & 103 & 5 & 7,8  & 6,4  & 6,4  & 6,4  & 3 (3) & 0,00 \\
+           & $p=0{,}5$ & 5 & 125 & 1 & 9,2  & 7,4  & 7,4  & 6,6  & 4 (4) & 48,00 \\
+           & $p=0{,}6$ & 5 & 151 & 2 & 10,6 & 9,0  & 9,0  & 8,4  & 5 (5) & 36,01 \\
+           & $p=0{,}7$ & 5 & 181 & 2 & 12,2 & 10,2 & 10,2 & 9,6  & 5 (5) & 36,00 \\
+           & $p=0{,}8$ & 5 & 205 & 0 & 13,0 & 11,0 & 11,0 & 9,8  & 5 (5) & 60,00 \\
+           & $p=0{,}9$ & 5 & 225 & 1 & 14,2 & 12,0 & 12,0 & 11,2 & 5 (5) & 48,00 \\
+           & $p=1{,}0$ & 5 & 249 & 0 & 15,2 & 13,0 & 13,0 & 11,6 & 5 (5) & 60,00 \\
+    \midrule
+    ring   & 10 nós & 50 & 97  & 35 & 9,32  & 7,98  & 7,98  & 7,62  & 16 (16) & 18,71 \\
+           & 15 nós & 50 & 237 & 12 & 21,60 & 18,66 & 18,66 & 17,30 & 38 (23) & 45,65 \\
+           & 20 nós & 50 & 421 & 1  & 37,18 & 32,56 & 32,56 & 29,32 & 45 (17) & 58,81 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Para medir a distância entre a heurística do primeiro trabalho e o ótimo, a
+Tabela~\ref{tab:t1otimo} usa todas as instâncias com ótimo conhecido: as 127
+em que o B\&B provou o ótimo e as que têm ótimo comprovado na literatura,
+246 ao todo.
+
+\begin{table}[ht]
+  \centering
+  \caption{Número de instâncias com ótimo conhecido segundo a diferença, em
+    cores, entre a heurística do primeiro trabalho e o ótimo.}
+  \label{tab:t1otimo}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Conjunto & 0 & 1 & 2 & 3 & $\ge4$ & Total \\
+    \midrule
+    nsfnet & 5  & 16 & 21 & 6  & 0  & 48  \\
+    random & 4  & 10 & 21 & 16 & 22 & 73  \\
+    ring   & 7  & 25 & 19 & 15 & 59 & 125 \\
+    \midrule
+    total  & 16 & 51 & 61 & 37 & 81 & 246 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{B\&B contra a heurística.} O B\&B usou menos cores que a
+heurística em 261 das 280 instâncias e empatou nas outras 19. Em média, a
+redução foi de 1,6 cor em nsfnet, 2,7 em random e 3,0 em ring, e o gap em
+relação à referência caiu de 19\% para 0\% em nsfnet, de 43\% para 2,4\% em
+random e de 19\% para 2,4\% em ring. Em nsfnet e ring, a busca em árvore não
+melhorou o limite superior em nenhuma instância: todo o ganho sobre a
+heurística vem do guloso iterado ($\UB_0$ igual à coluna B\&B), e a árvore
+serve para provar que essa solução é ótima. Em random, a busca melhorou o
+limite superior inicial em 28 das 80 instâncias. A heurística sozinha atinge
+o ótimo em só 16 das 246 instâncias com ótimo conhecido, quase todas
+pequenas, e fica 4 ou mais cores acima dele em 81, a maioria em ring.
+
+\paragraph{Limites inferiores.} Em nsfnet e ring, o limite de cobertura por
+cliques (que nessas instâncias é o limite de carga dos enlaces) muitas vezes
+coincide com o ótimo, e 64 dos 73 ótimos provados nesses conjuntos saíram já
+na raiz, quase sempre em menos de 0,1~s. Nas instâncias random, os grupos têm
+dois vértices sem estrutura, e o limite inferior da raiz fica pequeno (de 2 a
+4 cores na maioria dos casos). Lá, 53 dos 54 ótimos foram provados pela busca
+em árvore, quase sempre graças à busca ascendente, que refuta
+$t=\LB,\LB+1,\dots$ cores uma a uma. Por isso o tempo cresce rápido com $n$ e
+com a densidade em random: com $n=90$ e $p=0{,}5$ já são 28~s em média, e a
+partir de $n=120$ ou $p=0{,}7$ nenhuma instância foi resolvida em 60~s.
+
+\paragraph{B\&B e a literatura.} Nas 187 instâncias com referência, o B\&B
+chegou ao valor publicado em 132: todas as 32 de nsfnet, 44 de 56 em random e
+56 de 99 em ring. Ele nunca encontrou menos cores que a referência, e o seu
+limite inferior nunca passou dela. Quando não chegou, ficou 1 cor acima em 32
+instâncias, 2 em 14 e de 3 a 5 cores em 9, todas em ring com 20 nós e
+$p\ge0{,}9$. Para \texttt{n90p2t2s4} e \texttt{n90p3t2s4}, as tabelas de
+\cite{furini2018} trazem 4 e 5 cores apenas como melhor valor conhecido, e o
+B\&B prova que esses valores são ótimos, em 2,0~s e 9,8~s. Ele também provou
+o ótimo de 64 das 93 instâncias que não aparecem nas tabelas do artigo.
+
+\paragraph{Tempo do B\&B.} O tempo se concentra nas 153 instâncias em que o
+ótimo não foi provado, que usam os 60~s inteiros e respondem por 2,55~h das
+2,6~h de processamento. Nas 127 com ótimo provado, a mediana do tempo foi de
+0,002~s em nsfnet, 0,016~s em ring e 1,05~s em random, e o maior tempo foi de
+27~s. Nas 153 instâncias não resolvidas, o B\&B termina com uma solução e um
+intervalo $[\LB,\UB]$; a diferença média é de 1,1 cor em nsfnet, 1,4 em random
+e 2,4 em ring.
+
+\subsection{Ajuste de parâmetros da busca tabu}\label{sec:ajuste}
 
 A busca tem três parâmetros: $a$ e $\alpha$, que definem o tempo tabu, e
 $\mathit{max\_sem\_melhora}$, o critério de parada. Eles foram ajustados com
 \texttt{ajuste.py} em 12 instâncias difíceis, escolhidas entre as que o B\&B
 não resolveu: quatro de random ($n=120$ com $p=0{,}5$ e $n=90$ com $p$ de
-0,7 a 0,9), três de nsfnet
-($p$ de 0,8 a 1,0) e cinco de ring (15 e 20 nós). Cada configuração foi
-executada com três sementes em cada instância, e o critério de escolha foi a
-menor média de cores, com desempate pelo menor tempo. O ajuste foi feito em
-duas etapas, para não testar todas as combinações:
+0,7 a 0,9), três de nsfnet ($p$ de 0,8 a 1,0) e cinco de ring (15 e 20 nós).
+Cada configuração foi executada com três sementes em cada instância, e o
+critério de escolha foi a menor média de cores, com desempate pelo menor
+tempo. O ajuste foi feito em duas etapas, para não testar todas as
+combinações:
 \begin{enumerate}
   \item com $\mathit{max\_sem\_melhora}=50.000$, a grade $a\in\{5,10,20\}$ e
-    $\alpha\in\{0{,}3;\ 0{,}6;\ 1{,}0\}$, que inclui os valores
-    $a=10$ e $\alpha=0{,}6$ de \cite{galinier1999};
+    $\alpha\in\{0{,}3;\ 0{,}6;\ 1{,}0\}$, que inclui valores próximos dos de
+    \cite{galinier1999} (parte aleatória entre 0 e 9 e $\alpha=0{,}6$);
   \item com o melhor par $(a,\alpha)$, os valores
     $\mathit{max\_sem\_melhora}\in\{10.000;\ 50.000;\ 200.000\}$.
 \end{enumerate}
@@ -665,23 +1298,32 @@ nessa faixa, e tempos tabu maiores foram ligeiramente melhores. O critério de
 parada pesa mais: passar de 10.000 para 200.000 iterações sem melhora reduz
 a média em 0,22 cor, ao custo de multiplicar o tempo por 13. Os parâmetros
 adotados são $a=20$, $\alpha=1{,}0$ e $\mathit{max\_sem\_melhora}=200.000$.
-Com eles, uma execução leva poucos segundos, bem abaixo dos 60~s usados pelo
-B\&B. As 12 instâncias do ajuste fazem parte das 280 usadas nos resultados,
-o que pode favorecer levemente a busca nelas.
 
-\subsection{Resultados}
+Os três valores escolhidos são os maiores das suas grades, e não testamos
+valores acima deles. Para o tempo tabu, as diferenças entre as nove
+configurações são pequenas perto da variação entre sementes, então é pouco
+provável que valores maiores mudem os resultados de forma visível. Para o
+critério de parada, o ganho já diminui: de 50.000 para 200.000 iterações, a
+média cai só 0,028 cor e o tempo aumenta 3,3 vezes. Com 200.000, uma execução
+leva poucos segundos, bem abaixo dos 60~s usados pelo B\&B, e nenhuma chega
+ao limite de tempo. Registramos isso como uma limitação do ajuste. As 12
+instâncias do ajuste também fazem parte das 280 usadas nos resultados, o que
+pode favorecer levemente a busca nelas.
 
-A Tabela~\ref{tab:resumo} traz as métricas da busca tabu em cada conjunto. As
-colunas ``Melhor'' e ``Média'' são as médias, sobre as instâncias, do melhor
-valor e do valor médio das 10 execuções; ``Acertos'' é o número médio de
-execuções que chegaram ao melhor valor; e ``$=\BKS$'' conta as instâncias em
-que a melhor execução chegou à $\BKS$.
+\subsection{Resultados da busca tabu}\label{sec:res-tabu}
+
+A Tabela~\ref{tab:resumo-tabu} traz as métricas da busca tabu em cada
+conjunto. As colunas ``Melhor'' e ``Média'' são as médias, sobre as
+instâncias, do melhor valor e do valor médio das 10 execuções; ``Acertos'' é
+o número médio de execuções que chegaram ao melhor valor; e ``$=\BKS$'' conta
+as instâncias em que a melhor execução chegou à $\BKS$. Os valores de cada
+instância estão no Apêndice~\ref{app:instancias}.
 
 \begin{table}[ht]
   \centering
   \caption{Busca tabu por conjunto: médias sobre as instâncias, com 10
     execuções por instância.}
-  \label{tab:resumo}
+  \label{tab:resumo-tabu}
   \footnotesize\setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{lrrrrrrrrr}
     \toprule
@@ -706,9 +1348,9 @@ mesmas ou mais cores que o B\&B.
 
 \begin{table}[ht]
   \centering
-  \caption{Comparação entre a heurística do Trabalho 1 (T1), o
-    \emph{branch and bound} do Trabalho 2 (B\&B, 60~s) e a busca tabu
-    (melhor de 10 execuções).}
+  \caption{Comparação entre a heurística do primeiro trabalho (T1), o
+    \emph{branch and bound} do segundo (B\&B, 60~s) e a busca tabu (melhor
+    de 10 execuções).}
   \label{tab:comparacao}
   \footnotesize\setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{lrrrrrrcrr}
@@ -726,9 +1368,8 @@ mesmas ou mais cores que o B\&B.
   \end{tabular}
 \end{table}
 
-A Tabela~\ref{tab:grupos} detalha os resultados por grupo de instâncias, e a
-Tabela~\ref{tab:literatura} compara os três métodos com os valores
-publicados por \cite{furini2018}.
+A Tabela~\ref{tab:grupos-tabu} detalha os resultados por grupo de
+instâncias.
 
 \begin{table}[ht]
   \centering
@@ -736,7 +1377,7 @@ publicados por \cite{furini2018}.
     random e nsfnet, 50 em ring): médias da $\BKS$, das cores de T1 e do
     B\&B, do melhor valor e da média da busca tabu, dos gaps, dos acertos (de
     10) e dos tempos por execução.}
-  \label{tab:grupos}
+  \label{tab:grupos-tabu}
   \scriptsize\setlength{\tabcolsep}{2.8pt}
   \begin{tabular}{llrrrrrrrrrr}
     \toprule
@@ -779,6 +1420,21 @@ publicados por \cite{furini2018}.
   \end{tabular}
 \end{table}
 
+\subsection{Comparação com a literatura}\label{sec:res-literatura}
+
+A Tabela~\ref{tab:literatura} compara os três métodos com os valores
+publicados por \cite{furini2018}, que vêm de métodos exatos com até uma hora
+por instância e limitam o que qualquer heurística pode obter. A
+Tabela~\ref{tab:fritz} compara os três trabalhos, no conjunto random, com os
+resultados publicados por \cite{fritz2013} para duas meta-heurísticas: o
+algoritmo memético MA2 de \cite{pop2013} e o Hybrid-PCP. Ela também traz a
+heurística Onestep-CD e os limites do \emph{branch-and-cut} de
+\cite{frota2010}, como reportados por Fritz. Os valores de Fritz são médias
+por grupo de cinco instâncias, obtidas com uma implementação em Java em outra
+máquina; por isso comparamos só o número de cores e usamos a média das 10
+execuções da busca tabu. Para $n=90$ e $p=0{,}5$, Fritz traz um valor do
+Hybrid-PCP em cada uma das suas tabelas (7,95 e 7,00), e mostramos os dois.
+
 \begin{table}[ht]
   \centering
   \caption{Comparação com os valores publicados por \cite{furini2018}:
@@ -802,78 +1458,117 @@ publicados por \cite{furini2018}.
   \end{tabular}
 \end{table}
 
-\subsection{Discussão}
+\begin{table}[ht]
+  \centering
+  \caption{Instâncias random: média de cores por grupo de cinco instâncias.
+    B\&C: limites inferior e superior de \cite{frota2010}; Onestep-CD
+    \cite{li2000}, MA2 \cite{pop2013} e Hybrid-PCP \cite{fritz2013}: valores
+    publicados por \cite{fritz2013}; T1, B\&B: relatórios dos trabalhos
+    anteriores; Tabu: média das 10 execuções.}
+  \label{tab:fritz}
+  \footnotesize\setlength{\tabcolsep}{3.2pt}
+  \input{tabelas/fritz}
+\end{table}
 
-\paragraph{Busca tabu contra a heurística do Trabalho 1.} A busca tabu parte
-da solução da heurística do primeiro trabalho e usou menos cores que ela em
-261 das 280 instâncias; nas outras 19, a heurística já estava na $\BKS$. O
-gap médio em relação à $\BKS$ caiu de 25\% para 0,23\%
-(Tabela~\ref{tab:comparacao}), e a heurística sozinha só chega ao valor
-publicado em 1 das 187 instâncias com referência. Todo esse ganho vem da
-busca local, que leva em média 0,18~s para encontrar a sua melhor solução.
+% ---------------------------------------------------------------------------
+\subsection{Discussão}\label{sec:discussao}
+
+\paragraph{Busca tabu contra a heurística do primeiro trabalho.} A busca tabu
+parte da solução da heurística e usou menos cores que ela em 261 das 280
+instâncias; nas outras 19, a heurística já estava na $\BKS$. O gap médio em
+relação à $\BKS$ caiu de 25\% para 0,23\% (Tabela~\ref{tab:comparacao}), e a
+heurística sozinha só chega ao valor publicado em 1 das 187 instâncias com
+referência. Todo esse ganho vem da busca local, que leva em média 0,18~s para
+encontrar a sua melhor solução.
 
 \paragraph{Busca tabu contra o B\&B.} A melhor execução da busca tabu nunca
 usou mais cores que o B\&B. Ela usou menos cores em 56 instâncias (13 de
 random e 43 de ring) e empatou nas outras 224. Os ganhos estão justamente
 nos grupos em que o B\&B esgotou os 60~s sem provar o ótimo: random com
-$n\ge100$ ou $p\ge0{,}6$ e ring com 15 e 20 nós (Tabela~\ref{tab:grupos}).
+$n\ge100$ ou $p\ge0{,}6$ e ring com 15 e 20 nós (Tabela~\ref{tab:grupos-tabu}).
 Em random, a busca chegou à $\BKS$ nas 80 instâncias, contra 67 do B\&B; em
 \texttt{n90p9t2s4}, que não tem valor publicado, ela encontrou 15 cores,
-contra 16 do B\&B. Em nsfnet, os dois métodos empatam em todas as
-instâncias: lá a solução do B\&B já vinha do guloso iterado, e a árvore
-servia para provar a otimalidade. A busca tabu também é mais rápida em média
-(3,6~s por execução, contra 34~s do B\&B), mas a comparação de tempo
-depende da instância. Nas instâncias fáceis, como random com $n\le60$ ou
-nsfnet com $p\le0{,}2$, o B\&B termina em frações de segundo porque prova a
-otimalidade, enquanto a busca tabu, sem um limite inferior, só para depois
-de 200.000 iterações tentando, sem sucesso, usar uma cor a menos. Esse é o
-custo de não ter prova de otimalidade: em média, a busca encontra a sua
-melhor solução em 0,18~s (2,9~s na instância em que mais demorou, na média
-das execuções) e gasta o resto do tempo nessa última tentativa.
+contra 16 do B\&B. Em nsfnet, os dois métodos empatam em todas as instâncias:
+lá a solução do B\&B já vinha do guloso iterado, e a árvore servia para
+provar a otimalidade. Com 56 vitórias e nenhuma derrota nas instâncias em que
+os dois diferem, o teste do sinal bilateral dá $p\approx2{,}8\cdot10^{-17}$
+($p\approx2{,}4\cdot10^{-4}$ só em random e $2{,}3\cdot10^{-13}$ só em ring).
 
-Os dois métodos se complementam. O limite inferior do B\&B, combinado com a
-solução da busca tabu, certifica o ótimo em 137 instâncias: as 127 que o
-B\&B já resolvia e mais 10 em que a busca tabu chegou ao limite inferior que
-o B\&B não conseguiu alcançar por cima. Todas essas 10 já tinham ótimo
-publicado, de modo que não há ótimo novo.
+A busca tabu também supera a parte heurística do B\&B. Contra o limite
+superior inicial $\UB_0$, que é a heurística do primeiro trabalho seguida do
+guloso iterado, ela usou menos cores em 82 instâncias (39 de random e 43 de
+ring), empatou em 198 e nunca usou mais. Em ring, essas 43 instâncias são as
+mesmas em que ela supera o B\&B, porque lá a árvore nunca melhorou $\UB_0$.
 
-\paragraph{Robustez.} As 10 execuções chegaram ao mesmo valor em 262 das 280
+O esforço computacional dos dois métodos é parecido. As 10 execuções da
+busca tabu somam, em média, 36~s por instância, perto dos 34~s do B\&B, e
+mesmo uma única execução já fica à frente: a média das execuções (13,78 cores)
+é menor que a do B\&B (14,01). Por instância, a comparação de tempo depende
+do caso. Nas instâncias fáceis, como random com $n\le60$ ou nsfnet com
+$p\le0{,}2$, o B\&B termina em frações de segundo porque prova a otimalidade,
+enquanto a busca tabu, sem um limite inferior, só para depois de 200.000
+iterações tentando, sem sucesso, usar uma cor a menos. Em média, a busca
+encontra a sua melhor solução em 0,18~s (2,9~s na instância em que mais
+demorou, na média das execuções) e gasta o resto do tempo nessa última
+tentativa.
+
+O limite inferior do B\&B, combinado com a solução da busca tabu, certifica o
+ótimo em 137 instâncias: as 127 que o B\&B já resolvia e mais 10 em que a
+busca tabu chegou ao limite inferior que o B\&B não conseguiu alcançar por
+cima. Todas essas 10 já tinham ótimo publicado, de modo que não há ótimo novo.
+
+\paragraph{Estabilidade entre execuções.} As 10 execuções chegaram ao mesmo valor em 262 das 280
 instâncias, e todas as 10 chegaram à $\BKS$ em 247. A variação aparece só
 nas instâncias ring maiores e em uma instância random com $n=120$: em ring
 com 20 nós, em média 8,7 das 10 execuções alcançam o melhor valor, e a pior
-execução fica no máximo 2 cores acima da melhor (1 cor em random). Por isso, o
-gap da média é próximo do gap da melhor solução em todos os conjuntos (0,33\%
-contra 0,23\% no total).
+execução fica no máximo 2 cores acima da melhor (1 cor em random). Por isso o
+gap da média fica próximo do gap da melhor solução em todos os conjuntos
+(0,33\% contra 0,23\% no total).
 
-\paragraph{Comparação com a literatura.} A busca tabu chegou ao valor
-publicado em 171 das 187 instâncias com referência, contra 132 do B\&B e 1 da
-heurística do primeiro trabalho, e nunca encontrou menos cores que um valor
-publicado, o que é coerente com esses valores serem ótimos. Em nsfnet e
-random, ela chega à referência em todas as instâncias. As 16 diferenças
-estão em ring. Em 11 instâncias, a busca ficou 1 cor acima do ótimo
-publicado: as cinco cópias de \texttt{ring\_n15p1.0}, uma instância com 15
-nós e $p=0{,}9$ e cinco com 20 nós e $p$ de 0,6 a 0,9. Nas cinco cópias de
-\texttt{ring\_n20p1.0s1}, a maior instância do banco ($n=760$), ela ficou 3
-cores acima do melhor valor conhecido (53 contra 50, que não é ótimo
-provado), mas 2 abaixo do B\&B. O gap médio em relação à literatura é de
-0,34\% para a melhor execução e de 0,49\% para a média. Os valores de
-\cite{furini2018} vêm de um método exato com até uma hora por instância e
-limitam o que qualquer heurística pode obter, por isso são a referência usada
-aqui.
-% CONFERIR: se os artigos de \cite{noronha2006} e \cite{pop2013} trouxerem
-% tabelas nas mesmas instâncias, acrescentar a comparação direta com eles.
+\paragraph{Comparação com os valores publicados.} A busca tabu chegou ao
+valor publicado em 171 das 187 instâncias com referência, contra 132 do B\&B
+e 1 da heurística, e nunca encontrou menos cores que um valor publicado, o
+que é coerente com esses valores serem ótimos. Em nsfnet e random, ela chega à
+referência em todas as instâncias. As 16 diferenças estão em ring. Em 11
+instâncias, a busca ficou 1 cor acima do ótimo publicado: as cinco cópias de
+\texttt{ring\_n15p1.0}, uma instância com 15 nós e $p=0{,}9$ e cinco com 20
+nós e $p$ de 0,6 a 0,9. Nas cinco cópias de \texttt{ring\_n20p1.0s1}, a maior
+instância do banco ($n=760$), ela ficou 3 cores acima do melhor valor
+conhecido (53 contra 50, que não é ótimo provado), mas 2 abaixo do B\&B. O gap
+médio em relação à literatura é de 0,34\% para a melhor execução e de 0,49\%
+para a média. Sem as cópias de \texttt{ring\_n*p1.0}, 172 instâncias distintas
+têm ótimo publicado, e a melhor execução da busca tabu chega a ele em 165,
+contra cerca de 158 de 171 da ALNS de \cite{furini2018} na contagem do
+primeiro trabalho (Seção~\ref{sec:lit-meta}).
+
+\paragraph{Comparação com outras meta-heurísticas.} No conjunto random
+(Tabela~\ref{tab:fritz}), a média da busca tabu empata com a das duas
+meta-heurísticas publicadas ou fica abaixo dela nos 16 grupos. Ela é menor
+que a do Hybrid-PCP em 8 grupos ($n=80$, 100 e 120 com $p=0{,}5$, e $n=90$
+com $p=0{,}1$, 0,2, 0,4, 0,6 e 0,8) e menor que a do MA2 em 14; nos outros,
+empata. O B\&B do segundo trabalho, com 60~s, fica abaixo do Hybrid-PCP em 4
+grupos e acima em 5 ($n=100$ e 120, e $n=90$ com $p=0{,}6$, 0,8 e 0,9). Em
+todos esses 5 grupos o B\&B não provou o ótimo de alguma instância dentro do
+limite de tempo, e neles a busca tabu fica abaixo ou no nível do Hybrid-PCP.
+A heurística do primeiro trabalho fica acima da Onestep-CD em 14 dos 16
+grupos, como já registrado no relatório daquele trabalho, e a busca tabu, que
+parte dela, fica abaixo da Onestep-CD nos 16. Os tempos não são comparáveis
+entre máquinas e linguagens, mas a ordem de grandeza é parecida: Fritz reporta
+médias de 0,01~s a 4,06~s por instância para o Hybrid-PCP e de 0,14~s a
+45,75~s para o MA2.
 
 % ---------------------------------------------------------------------------
 \section{Conclusão}\label{sec:conclusao}
 
-Este trabalho apresentou uma busca tabu para o Problema de Coloração Seletiva
-de Grafos. O algoritmo adapta o TabuCol à seleção: com o número de cores
-fixo, minimiza os conflitos com movimentos que trocam o representante e a cor
-de um grupo, avaliados em tempo constante por uma matriz atualizada de forma
-incremental, e reduz o número de cores enquanto consegue zerar os conflitos.
-Ele parte da heurística do primeiro trabalho, sempre devolve uma solução
-viável e tem custo polinomial por execução. A implementação usa apenas a
-biblioteca padrão do Python.
+Este trabalho estendeu os dois anteriores com uma busca tabu para o Problema
+de Coloração Seletiva de Grafos. O algoritmo adapta o TabuCol à seleção: com o
+número de cores fixo, minimiza os conflitos com movimentos que trocam o
+representante e a cor de um grupo, avaliados em tempo constante por uma
+matriz atualizada de forma incremental, e reduz o número de cores enquanto
+consegue zerar os conflitos, no esquema de \cite{noronha2006}. Ele parte da
+heurística do primeiro trabalho, sempre devolve uma solução viável e tem custo
+polinomial por execução. A implementação usa apenas a biblioteca padrão do
+Python.
 
 Nas 280 instâncias da literatura, com 10 execuções por instância, a busca
 tabu chegou à melhor solução conhecida em 264 instâncias e ao valor publicado
@@ -882,9 +1577,10 @@ e 0,33\% para a média das execuções. Ela usou menos cores que a heurística d
 primeiro trabalho em 261 instâncias e menos que o B\&B do segundo em 56, sem
 nunca ser pior que ele, com tempo médio de 3,6~s por execução, contra 34~s do
 B\&B. Os resultados também são estáveis: em 262 instâncias, as 10 execuções
-chegaram ao mesmo valor.
+chegaram ao mesmo valor. No conjunto random, a sua média empata ou fica abaixo
+das de duas meta-heurísticas publicadas em todos os grupos.
 
-Os três trabalhos mostram papéis diferentes para cada abordagem. A heurística
+Cada abordagem teve um papel diferente nos três trabalhos. A heurística
 gulosa é quase instantânea, mas fica longe do ótimo. O B\&B prova a
 otimalidade nas instâncias pequenas e nas de redes ópticas com limites
 inferiores fortes. A busca tabu encontra soluções ótimas ou quase ótimas em
@@ -897,10 +1593,23 @@ As instâncias em que a busca ainda fica acima da referência são as ring com
 Como trabalhos futuros, sugerimos: (i) usar o limite inferior do B\&B como
 critério de parada, o que evitaria as 200.000 iterações finais quando a
 solução já é ótima; (ii) usar a busca tabu como limite superior inicial do
-B\&B; e (iii) testar perturbações ou uma população de soluções, como nos
-algoritmos meméticos \cite{galinier1999,pop2013}, nas instâncias ring maiores.
+B\&B; (iii) estender o ajuste de parâmetros além dos valores testados; e
+(iv) testar perturbações ou uma população de soluções, como nos algoritmos
+meméticos \cite{galinier1999,pop2013}, nas instâncias ring maiores.
 
 \bibliographystyle{sbc}
 \bibliography{referencias}
+
+% ---------------------------------------------------------------------------
+\appendix
+\section{Resultados por instância}\label{app:instancias}
+
+A Tabela~\ref{tab:apendice} traz, para cada uma das 280 instâncias, a melhor
+solução conhecida, as cores da heurística do primeiro trabalho, a solução e o
+limite inferior do B\&B do segundo e as métricas da busca tabu. Ela é gerada
+por \texttt{python tabelas.py} a partir de \texttt{resultados/tabu.csv} e dos
+dados dos trabalhos anteriores.
+
+\input{tabelas/apendice}
 
 \end{document}

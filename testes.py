@@ -1,8 +1,9 @@
 """Testes (unittest).
 
-O branch and bound (Trabalho 2) é comparado com força bruta em instâncias pequenas; a
-força bruta enumera todas as seleções e, para cada uma, testa c = 1, 2, ... cores por
-enumeração de colorações. A busca tabu (Trabalho 3) é comparada com o branch and bound.
+A busca tabu é comparada com uma força bruta em instâncias pequenas: a força bruta
+enumera todas as seleções e, para cada uma, testa c = 1, 2, ... cores por enumeração de
+colorações. Também conferimos que os dados dos trabalhos anteriores (resultados/anteriores/)
+cobrem todas as instâncias e que a solução inicial da busca tabu é a heurística do Trabalho 1.
 """
 
 import itertools
@@ -10,8 +11,8 @@ import random
 import unittest
 from pathlib import Path
 
+import dados
 from sgcp import ler_instancia, validar, guloso_classes
-from exato import branch_and_bound
 from meta import busca_tabu, tabucol, conflitos, vizinhos_fora
 
 PASTA = Path(__file__).parent
@@ -51,53 +52,15 @@ def cromatico(vs, adj):
 
 
 def forca_bruta(inst):
+    """Valor ótimo: menor número cromático entre todas as seleções."""
     return min(cromatico(list(sel), inst['adj'])
                for sel in itertools.product(*inst['grupos'][1:]))
-
-
-class TestaExato(unittest.TestCase):
-    def test_toy(self):
-        inst = ler_instancia(PASTA / 'instancias' / 'exemplo' / 'toy.txt')
-        r = branch_and_bound(inst)
-        self.assertEqual(r['n_cores'], 2)
-        self.assertTrue(r['otimo'])
-        self.assertEqual(validar(inst, r['representantes'], r['cores']), [])
-
-    def test_contra_forca_bruta(self):
-        for semente in range(300):
-            rng = random.Random(semente)
-            inst = gerar(rng.randint(1, 7), rng.randint(1, 3), rng.choice([0.2, 0.4, 0.6, 0.8]), semente)
-            r = branch_and_bound(inst, tempo_iterado=0.05)
-            with self.subTest(semente=semente):
-                self.assertTrue(r['otimo'])
-                self.assertEqual(validar(inst, r['representantes'], r['cores']), [])
-                self.assertEqual(max(r['cores'][1:]), r['n_cores'])
-                self.assertEqual(r['n_cores'], forca_bruta(inst))
-
-    def test_limites_com_tempo_curto(self):
-        """Com o tempo esgotando no meio da busca, os limites continuam corretos:
-        LB <= ótimo da literatura <= UB, e 'ótimo' só quando bate com a literatura."""
-        import csv
-        with open(PASTA / 'instancias' / 'referencias.csv', encoding='utf-8') as f:
-            ref = {r['instancia']: int(r['valor']) for r in csv.DictReader(f) if r['otimo'] == 'sim'}
-        nomes = ['random/n90p9t2s1', 'random/n100p5t2s1', 'random/n90p5t2s1',
-                 'nsfnet/nsf_p0.5_s1', 'ring/ring_n15p0.5s1']
-        for nome in nomes:
-            inst = ler_instancia(PASTA / 'instancias' / f'{nome}.txt')
-            otimo = ref[inst['nome']]
-            for estrategia in ('hibrida', 'descendente', 'ascendente'):
-                r = branch_and_bound(inst, limite_s=2, estrategia=estrategia)
-                with self.subTest(instancia=nome, estrategia=estrategia):
-                    self.assertEqual(validar(inst, r['representantes'], r['cores']), [])
-                    self.assertLessEqual(r['lb'], otimo)
-                    self.assertGreaterEqual(r['n_cores'], otimo)
-                    if r['otimo']:
-                        self.assertEqual(r['n_cores'], otimo)
 
 
 class TestaTabu(unittest.TestCase):
     def test_toy(self):
         inst = ler_instancia(PASTA / 'instancias' / 'exemplo' / 'toy.txt')
+        self.assertEqual(forca_bruta(inst), 2)
         r = busca_tabu(inst, semente=1)
         self.assertEqual(r['n_cores'], 2)
         self.assertEqual(validar(inst, r['representantes'], r['cores']), [])
@@ -118,27 +81,45 @@ class TestaTabu(unittest.TestCase):
                     self.assertEqual(f, conflitos(inst, viz, r, cs))
                     self.assertLessEqual(max(cs[1:]), c)
 
-    def test_contra_exato(self):
-        """Em instâncias pequenas: solução sempre válida, nunca abaixo do ótimo e
-        quase sempre igual a ele."""
+    def test_contra_forca_bruta(self):
+        """Em 200 instâncias pequenas (até 7 grupos de até 3 vértices): solução sempre
+        válida, nunca abaixo do ótimo e quase sempre igual a ele."""
         acertos = 0
-        for semente in range(100):
+        for semente in range(200):
             rng = random.Random(semente)
-            inst = gerar(rng.randint(2, 10), rng.randint(1, 3), rng.choice([0.2, 0.4, 0.6, 0.8]), semente)
-            otimo = branch_and_bound(inst, tempo_iterado=0.05)['n_cores']
+            inst = gerar(rng.randint(1, 7), rng.randint(1, 3), rng.choice([0.2, 0.4, 0.6, 0.8]), semente)
+            otimo = forca_bruta(inst)
             r = busca_tabu(inst, semente=semente, max_sem_melhora=1000)
             with self.subTest(semente=semente):
                 self.assertEqual(validar(inst, r['representantes'], r['cores']), [])
                 self.assertEqual(max(r['cores'][1:]), r['n_cores'])
                 self.assertGreaterEqual(r['n_cores'], otimo)
             acertos += r['n_cores'] == otimo
-        self.assertGreaterEqual(acertos, 95)
+        self.assertGreaterEqual(acertos, 196)
 
     def test_reprodutivel(self):
         inst = ler_instancia(PASTA / 'instancias' / 'random' / 'n60p5t2s1.txt')
         r1 = busca_tabu(inst, semente=7, max_sem_melhora=2000)
         r2 = busca_tabu(inst, semente=7, max_sem_melhora=2000)
         self.assertEqual((r1['representantes'], r1['cores']), (r2['representantes'], r2['cores']))
+
+
+class TestaDadosAnteriores(unittest.TestCase):
+    def test_dados_anteriores(self):
+        """Os dados dos relatórios do T1 e do T2 cobrem as 280 instâncias, e a heurística
+        usada como solução inicial reproduz as cores publicadas no relatório do T1."""
+        t1, t2 = dados.trabalho1(), dados.trabalho2()
+        arquivos = {a.stem: a for c in ('random', 'nsfnet', 'ring')
+                    for a in (PASTA / 'instancias' / c).glob('*.txt')}
+        self.assertEqual(len(arquivos), 280)
+        self.assertEqual(set(t1), set(arquivos))
+        self.assertEqual(set(t2), set(arquivos))
+        for nome, caminho in sorted(arquivos.items()):
+            inst = ler_instancia(caminho)
+            _, cores = guloso_classes(inst)
+            with self.subTest(instancia=nome):
+                self.assertEqual(max(cores[1:]), int(t1[nome]['cores_guloso']))
+                self.assertEqual(t2[nome]['cores_t1'], t1[nome]['cores_guloso'])
 
 
 if __name__ == '__main__':
